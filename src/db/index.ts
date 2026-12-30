@@ -1,5 +1,5 @@
-import Database from "better-sqlite3";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import type {
   ChatMessage,
@@ -12,14 +12,66 @@ import type {
   ScheduledActivity,
 } from "@/types/domain";
 
+interface SqliteStatementCompat {
+  run: (...params: unknown[]) => { changes: number | bigint };
+  get: (...params: unknown[]) => unknown;
+  all: (...params: unknown[]) => unknown[];
+}
+
+export interface SqliteCompat {
+  pragma: (statement: string) => void;
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqliteStatementCompat;
+}
+
 const DB_FILE_URL = process.env.DATABASE_URL || "file:./data/omni_agent.db";
 const DB_PATH = DB_FILE_URL.startsWith("file:")
   ? path.resolve(process.cwd(), DB_FILE_URL.slice(5))
   : path.resolve(process.cwd(), "data", "omni_agent.db");
 
-let dbInstance: Database.Database | null = null;
+let dbInstance: SqliteCompat | null = null;
 
-function ensureSchema(db: Database.Database): void {
+function openSqliteDatabase(dbPath: string): SqliteCompat {
+  const req = createRequire(import.meta.url);
+  if (process.env.FORCE_NODE_SQLITE !== "1") {
+    try {
+      const BetterSqlite3 = req("better-sqlite3") as new (p: string) => SqliteCompat;
+      return new BetterSqlite3(dbPath);
+    } catch {
+      // Fallback to Node built-in node:sqlite (works on Termux android/arm64 without native rebuild)
+    }
+  }
+
+  const nodeSqlite = req("node:sqlite") as {
+    DatabaseSync: new (p: string) => {
+      exec: (sql: string) => void;
+      prepare: (sql: string) => {
+        run: (...params: unknown[]) => { changes: number | bigint };
+        get: (...params: unknown[]) => unknown;
+        all: (...params: unknown[]) => unknown[];
+      };
+    };
+  };
+  const nativeDb = new nodeSqlite.DatabaseSync(dbPath);
+  return {
+    pragma: (statement: string) => {
+      nativeDb.exec(`PRAGMA ${statement}`);
+    },
+    exec: (sql: string) => {
+      nativeDb.exec(sql);
+    },
+    prepare: (sql: string) => {
+      const stmt = nativeDb.prepare(sql);
+      return {
+        run: (...params: unknown[]) => stmt.run(...params),
+        get: (...params: unknown[]) => stmt.get(...params),
+        all: (...params: unknown[]) => stmt.all(...params),
+      };
+    },
+  };
+}
+
+function ensureSchema(db: SqliteCompat): void {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
 
@@ -168,7 +220,7 @@ function ensureSchema(db: Database.Database): void {
   `);
 }
 
-function seedIfEmpty(db: Database.Database): void {
+function seedIfEmpty(db: SqliteCompat): void {
   const countRow = db.prepare("SELECT COUNT(*) as c FROM dots").get() as { c: number };
   if (countRow.c > 0) return;
 
@@ -459,10 +511,10 @@ function seedIfEmpty(db: Database.Database): void {
   );
 }
 
-export function getDb(): Database.Database {
+export function getDb(): SqliteCompat {
   if (!dbInstance) {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    dbInstance = new Database(DB_PATH);
+    dbInstance = openSqliteDatabase(DB_PATH);
     ensureSchema(dbInstance);
     seedIfEmpty(dbInstance);
   }

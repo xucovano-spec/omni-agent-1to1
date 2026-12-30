@@ -209,7 +209,7 @@ export function resolveHitlApprovalAtomic(
     )
     .run(decision, selectedOptionId, now, approvalId, now);
 
-  if (result.changes !== 1) {
+  if (Number(result.changes) !== 1) {
     return { ok: false, status: 409, error: `Approval already resolved as ${row.decision}.` };
   }
 
