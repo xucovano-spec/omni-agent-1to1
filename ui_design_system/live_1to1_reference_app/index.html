@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT Dots — 1:1 Animated UI/GUI Replica</title>
+  <link rel="stylesheet" href="../01_design_system/design_system.css" />
+  <link rel="stylesheet" href="../01_design_system/animations.css" />
+  <style>
+    /* Fallback variables if opened standalone without parent folder */
+    :root {
+      --bg-canvas: #ffffff;
+      --bg-rail: #fafafa;
+      --bg-bubble-dot: #f2f2f7;
+      --bg-bubble-user: #168bff;
+      --text-primary: #0d0d0d;
+      --text-secondary: #6e6e73;
+      --text-muted: #8e8e93;
+      --text-link: #0066cc;
+      --cta-black: #0d0d0d;
+      --accent-blue: #168bff;
+      --border-subtle: #ececef;
+      --border-card: #e5e5ea;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: #f3f4f6;
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Reference Switcher Bar */
+    .ref-bar {
+      height: 52px;
+      background: #0d0d0d;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .ref-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ref-pill-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #34c759; box-shadow: 0 0 8px #34c759;
+    }
+    .ref-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ref-nav::-webkit-scrollbar { display: none; }
+    .ref-tab {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #d1d5db;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 180ms var(--ease-spring);
+    }
+    .ref-tab:hover { background: rgba(255,255,255,0.14); color: #ffffff; }
+    .ref-tab.active { background: #ffffff; color: #0d0d0d; border-color: #ffffff; font-weight: 600; }
+
+    /* Main Viewport */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left Collapsed ChatGPT Rail (52px) */
+    .left-rail {
+      width: 52px;
+      background: #fafafa;
+      border-right: 1px solid #f0f0f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .rail-stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .rail-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: none;
+      background: transparent; color: #52525b; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 150ms ease, color 150ms ease, transform 150ms var(--ease-pop);
+    }
+    .rail-btn:hover { background: #ededf0; color: #0d0d0d; }
+    .rail-btn.active { background: #e8f1ff; color: #168bff; }
+    .rail-btn:active { transform: scale(0.92); }
+    .rail-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #1d4ed8, #60a5fa);
+      color: #ffffff; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Screens Container */
+    .view-pane { display: none; flex: 1; min-width: 0; min-height: 0; position: relative; }
+    .view-pane.active { display: flex; animation: backdropFadeIn 220ms ease; }
+
+    /* ============================================================
+       3D GLOSSY SOFT-CLAY MASCOTS (SVG/CSS)
+       ============================================================ */
+    .mascot-svg { display: block; overflow: visible; }
+    .eye-group { transform-origin: center; animation: mascotBlink 5.2s ease-in-out infinite; }
+    .float-slow { animation: mascotFloat 3.6s ease-in-out infinite; }
+
+    /* ============================================================
+       SCREEN 1: DOT CHAT + DRAWER + HITL + CHARACTER MODAL
+       ============================================================ */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      background: #ffffff;
+    }
+    .chat-top-fade {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 108px;
+      background: linear-gradient(180deg, #ffffff 58%, rgba(255,255,255,0.88) 78%, rgba(255,255,255,0) 100%);
+      z-index: 15;
+      pointer-events: none;
+    }
+    .chat-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 18;
+      pointer-events: none;
+    }
+    .dot-id-trigger {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 14px;
+      transition: background 160ms ease;
+    }
+    .dot-id-trigger:hover { background: rgba(0,0,0,0.03); }
+    .dot-title-row {
+      display: flex; align-items: center; gap: 3px;
+      font-size: 13px; font-weight: 600; color: #0d0d0d; margin-top: 2px;
+    }
+    .dot-live-status {
+      font-size: 11.5px; font-weight: 500; margin-top: 1px; min-height: 16px;
+    }
+    .header-left-tools {
+      position: absolute; left: 16px; top: 16px; pointer-events: auto;
+      display: flex; gap: 8px;
+    }
+    .demo-play-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #0d0d0d; color: #ffffff; border: none;
+      padding: 7px 13px; border-radius: 9999px; font-size: 12px; font-weight: 500;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transition: transform 160ms var(--ease-pop), background 160ms ease;
+    }
+    .demo-play-btn:hover { background: #262626; transform: translateY(-1px); }
+    .demo-play-btn:active { transform: scale(0.96); }
+
+    .header-right-tools {
+      position: absolute; right: 18px; top: 16px; pointer-events: auto;
+      display: flex; gap: 8px;
+    }
+    .hdr-icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #ececef;
+      background: rgba(255,255,255,0.92); color: #3a3a3c; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 150ms ease, transform 150ms var(--ease-pop);
+    }
+    .hdr-icon-btn:hover { background: #f2f2f7; }
+    .hdr-icon-btn:active { transform: scale(0.92); }
+
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 96px 24px 116px;
+      scroll-behavior: smooth;
+    }
+    .chat-stream {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ts-divider {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin: 8px 0 12px;
+    }
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+    .msg-wrap.dot { align-self: flex-start; }
+    .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
+    .reply-quote {
+      font-size: 11.5px; color: #8e8e93; margin: 4px 0 4px 6px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .bubble {
+      padding: 11px 15px;
+      font-size: 14px;
+      line-height: 1.52;
+      border-radius: 18px;
+      word-wrap: break-word;
+    }
+    .bubble.dot {
+      background: var(--bg-bubble-dot);
+      color: var(--text-primary);
+      border-bottom-left-radius: 6px;
+    }
+    .bubble.user {
+      background: var(--bg-bubble-user);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 2px 10px rgba(22, 139, 255, 0.2);
+    }
+    .bubble a {
+      color: #0066cc;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 500;
+    }
+    .reply-counter {
+      font-size: 11px; color: #8e8e93; margin-top: 4px; padding-right: 4px;
+    }
+    .outlier-item { margin-top: 12px; }
+    .outlier-item strong { color: #0d0d0d; }
+    .cite-chip {
+      display: inline-block; font-size: 11.5px; color: #0066cc;
+      background: rgba(0, 102, 204, 0.08); padding: 1px 7px; border-radius: 9999px;
+      text-decoration: none !important; margin-left: 4px;
+    }
+
+    /* Typing Indicator */
+    .typing-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #f2f2f7; padding: 11px 15px; border-radius: 18px;
+      border-bottom-left-radius: 6px; width: fit-content;
+    }
+    .t-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #8e8e93;
+      animation: typingBounce 1.2s ease-in-out infinite;
+    }
+    .t-dot:nth-child(2) { animation-delay: 0.16s; }
+    .t-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* HITL Approval Card */
+    .hitl-bubble {
+      background: #f2f2f7;
+      border-radius: 18px;
+      border-bottom-left-radius: 6px;
+      padding: 14px;
+      width: 390px;
+      max-width: 100%;
+    }
+    .hitl-copy { font-size: 13.5px; line-height: 1.5; margin-bottom: 12px; color: #1c1c1e; }
+    .hitl-stack {
+      background: #ffffff;
+      border-radius: 13px;
+      border: 1px solid #e5e5ea;
+      overflow: hidden;
+    }
+    .hitl-opt {
+      width: 100%; text-align: left; border: none; background: #ffffff;
+      padding: 11px 14px; font-size: 13.5px; font-weight: 500; color: #0d0d0d;
+      border-bottom: 1px solid #ececef; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .hitl-opt:last-child { border-bottom: none; }
+    .hitl-opt:hover:not(:disabled) { background: #f3f8ff; color: #168bff; }
+    .hitl-opt.selected { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .hitl-opt:disabled:not(.selected) { color: #b4b4ba; cursor: default; background: #fafafa; }
+
+    /* Floating Composer */
+    .composer-dock {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 14px 24px 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 36%);
+      z-index: 16;
+    }
+    .composer-pill {
+      max-width: 720px; margin: 0 auto;
+      height: 50px;
+      background: #ffffff;
+      border: 1px solid #e2e2e7;
+      border-radius: 26px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      display: flex; align-items: center; gap: 10px; padding: 0 10px 0 14px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .composer-pill:focus-within {
+      border-color: #168bff;
+      box-shadow: 0 6px 24px rgba(22,139,255,0.12);
+    }
+    .composer-pill input {
+      flex: 1; border: none; outline: none; font-size: 14px; background: transparent;
+      color: #0d0d0d;
+    }
+    .comp-icon {
+      width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent;
+      color: #6e6e73; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; transition: background 150ms ease;
+    }
+    .comp-icon:hover { background: #f2f2f7; }
+    .comp-send {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: #168bff; color: #ffffff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 150ms var(--ease-pop), background 150ms ease;
+    }
+    .comp-send:hover { background: #0070e0; transform: scale(1.05); }
+    .comp-send:active { transform: scale(0.92); }
+
+    /* Right Slide-Over Profile Drawer (320px) */
+    .profile-drawer {
+      width: 320px;
+      border-left: 1px solid #ececef;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 18px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      transition: width 320ms var(--ease-spring), opacity 240ms ease, padding 320ms var(--ease-spring);
+    }
+    .profile-drawer.collapsed {
+      width: 0; padding-left: 0; padding-right: 0; opacity: 0; border-left: none; overflow: hidden;
+    }
+    .drawer-head { text-align: center; margin-bottom: 16px; }
+    .drawer-avatar-btn {
+      width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 50%;
+      border: none; background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 200ms var(--ease-pop);
+    }
+    .drawer-avatar-btn:hover { transform: scale(1.07); }
+    .drawer-name { font-size: 18px; font-weight: 600; }
+
+    /* Animated Sliding Segmented Control */
+    .seg-control {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f2f2f7;
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+    .seg-thumb {
+      position: absolute;
+      top: 3px; bottom: 3px; left: 3px;
+      width: calc(50% - 3px);
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.09);
+      transition: transform 260ms var(--ease-spring);
+    }
+    .seg-control[data-tab="customize"] .seg-thumb { transform: translateX(100%); }
+    .seg-btn {
+      position: relative; z-index: 2; border: none; background: transparent;
+      padding: 7px 0; font-size: 12.5px; font-weight: 500; color: #6e6e73; cursor: pointer;
+      transition: color 180ms ease;
+    }
+    .seg-btn.active { color: #0d0d0d; font-weight: 600; }
+
+    .d-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 6px; border-bottom: 1px solid #f4f4f6; font-size: 13.5px;
+      cursor: pointer; border-radius: 8px; transition: background 140ms ease;
+    }
+    .d-row:hover { background: #f8f8fa; }
+    .d-left { display: flex; align-items: center; gap: 10px; color: #1c1c1e; }
+    .d-blue { color: #0066cc; font-size: 13px; font-weight: 500; }
+    .d-muted { color: #8e8e93; font-size: 12.5px; }
+    .d-label { font-size: 11.5px; font-weight: 600; color: #8e8e93; margin: 16px 0 6px 6px; }
+    .activity-card {
+      padding: 12px; border: 1px solid #ececef; border-radius: 12px;
+      margin-bottom: 10px; background: #fafafa;
+    }
+
+    /* ============================================================
+       CHARACTER PICKER MODAL (w/ Skeleton Loading)
+       ============================================================ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.28);
+      backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200;
+    }
+    .modal-overlay.open { display: flex; animation: backdropFadeIn 200ms ease; }
+    .char-modal {
+      width: 416px; max-width: 94vw; background: #ffffff;
+      border-radius: 22px; padding: 22px 22px 20px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.18);
+      position: relative;
+      animation: modalPopIn 280ms var(--ease-pop);
+    }
+    .char-modal-save {
+      position: absolute; top: 16px; right: 16px;
+      background: #0d0d0d; color: #ffffff; border: none;
+      padding: 6px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: transform 150ms var(--ease-pop);
+    }
+    .char-modal-save:hover { background: #262626; transform: scale(1.03); }
+    .char-name-input {
+      display: block; margin: 6px auto 14px; text-align: center;
+      border: 1px solid transparent; border-radius: 10px; padding: 4px 10px;
+      font-size: 18px; font-weight: 600; width: 160px; outline: none;
+    }
+    .char-name-input:focus { border-color: #e5e5ea; background: #fafafa; }
+    .char-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 10px 0 14px;
+    }
+    .char-cell {
+      height: 58px; border-radius: 14px; background: #f6f6f8;
+      border: 2px solid transparent;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 180ms var(--ease-pop), border-color 150ms ease, background 150ms ease;
+    }
+    .char-cell:hover { transform: scale(1.06); background: #efeff4; }
+    .char-cell.selected { border-color: #0d0d0d; background: #eef4ff; }
+
+    /* ============================================================
+       SCREEN 2: 3-STEP ONBOARDING
+       ============================================================ */
+    .onboard-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 32px 20px; overflow-y: auto; position: relative;
+    }
+    .step-switcher {
+      position: absolute; top: 18px; display: flex; gap: 6px;
+      background: #f2f2f7; padding: 4px; border-radius: 9999px;
+    }
+    .step-btn {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 9999px;
+      font-size: 12.5px; font-weight: 500; color: #6e6e73; cursor: pointer;
+      transition: all 180ms var(--ease-spring);
+    }
+    .step-btn.active { background: #ffffff; color: #0d0d0d; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .ob-card-view { display: none; width: 100%; max-width: 436px; text-align: center; }
+    .ob-card-view.active { display: block; animation: msgEnterDot 340ms var(--ease-spring); }
+    .thought-pill {
+      display: inline-block; background: #ffffff; border: 1px solid #ececef;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 8px 16px; border-radius: 9999px;
+      font-size: 13px; font-weight: 500; margin-bottom: 16px;
+    }
+    .ob-title { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .ob-sub { font-size: 14px; color: #6e6e73; line-height: 1.5; margin-bottom: 22px; }
+    .ob-list {
+      border: 1px solid #e5e5ea; border-radius: 16px; background: #ffffff;
+      text-align: left; overflow: hidden; margin-bottom: 20px;
+    }
+    .ob-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-bottom: 1px solid #f2f2f5;
+    }
+    .ob-row:last-child { border-bottom: none; }
+    .ob-row-left { display: flex; align-items: center; gap: 12px; }
+    .app-badge {
+      width: 30px; height: 30px; border-radius: 8px; background: #f2f2f7;
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .ios-toggle {
+      position: relative; width: 42px; height: 24px; border-radius: 9999px;
+      background: #e5e5ea; border: none; cursor: pointer;
+      transition: background 220ms var(--ease-spring);
+    }
+    .ios-toggle[data-on="true"] { background: #168bff; }
+    .ios-toggle::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+      border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      transition: transform 220ms var(--ease-pop);
+    }
+    .ios-toggle[data-on="true"]::after { transform: translateX(18px); }
+    .cta-black {
+      width: 100%; background: #0d0d0d; color: #ffffff; border: none;
+      padding: 13px 20px; border-radius: 9999px; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: background 150ms ease, transform 150ms var(--ease-pop);
+    }
+    .cta-black:hover { background: #262626; }
+    .cta-black:active { transform: scale(0.98); }
+
+    /* Orbiting Google Apps Visual */
+    .orbit-stage {
+      position: relative; width: 170px; height: 104px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .orbit-chip {
+      position: absolute; width: 28px; height: 28px; border-radius: 8px;
+      background: #ffffff; border: 1px solid #ececef; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+      animation: orbitGentle 3.2s ease-in-out infinite;
+    }
+
+    /* Cloud Browser Preview */
+    .cloud-preview {
+      width: 230px; height: 132px; margin: 0 auto 20px; border-radius: 14px;
+      border: 1px solid #e5e5ea; background: linear-gradient(180deg, #fafafa 0%, #eef2f7 100%);
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.06);
+    }
+    .fake-cursor {
+      position: absolute; right: 54px; bottom: 42px; font-size: 16px;
+      animation: cursorDrift 3.6s ease-in-out infinite;
+    }
+
+    /* ============================================================
+       SCREEN 3: SETTINGS -> CUSTOM INSTRUCTIONS (GUARDRAILS)
+       ============================================================ */
+    .settings-nav {
+      width: 230px; border-right: 1px solid #f0f0f2; padding: 18px 14px;
+      overflow-y: auto; font-size: 13px; flex-shrink: 0;
+    }
+    .s-head { font-size: 11px; font-weight: 600; color: #8e8e93; margin: 14px 0 6px 10px; }
+    .s-row { padding: 8px 10px; border-radius: 8px; cursor: pointer; color: #3a3a3c; }
+    .s-row.active { background: #f2f2f7; color: #0d0d0d; font-weight: 600; }
+    .settings-body { flex: 1; padding: 22px 36px; overflow-y: auto; }
+    .rules-box {
+      width: 100%; min-height: 200px; border: 1px solid #e5e5ea; border-radius: 14px;
+      padding: 16px; font-family: inherit; font-size: 14px; line-height: 1.6;
+      outline: none; margin-top: 16px; transition: border-color 160ms ease;
+    }
+    .rules-box:focus { border-color: #168bff; }
+
+    /* ============================================================
+       SCREEN 4: PLUGINS + CUSTOM MCP + DARK OAUTH
+       ============================================================ */
+    .plugins-page { flex: 1; overflow-y: auto; padding: 28px 32px; }
+    .plugins-inner { max-width: 860px; margin: 0 auto; }
+    .dropdown-menu {
+      position: absolute; right: 0; top: 44px; width: 220px; background: #ffffff;
+      border: 1px solid #e5e5ea; border-radius: 14px; padding: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.12); display: none; z-index: 30;
+      animation: modalPopIn 180ms var(--ease-spring);
+    }
+    .dropdown-menu.open { display: block; }
+    .dd-row { padding: 9px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .dd-row:hover { background: #f2f2f7; }
+    .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    .p-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border: 1px solid #f0f0f2; border-radius: 14px;
+      transition: border-color 150ms ease, transform 150ms var(--ease-spring);
+    }
+    .p-item:hover { border-color: #d4d4d8; transform: translateY(-1px); }
+
+    /* Dark OAuth Modal */
+    .oauth-card {
+      width: 420px; max-width: 94vw; background: #141926; color: #f8fafc;
+      border: 1px solid #263047; border-radius: 18px; padding: 24px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+      animation: modalPopIn 260ms var(--ease-pop);
+    }
+    .oauth-card ul { margin: 14px 0 20px 18px; font-size: 13px; color: #cbd5e1; line-height: 1.65; }
+
+    /* ============================================================
+       SCREEN 5: CHAT | WORK HOME
+       ============================================================ */
+    .work-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      padding: 20px 24px; overflow-y: auto;
+    }
+    .cw-pill {
+      display: inline-flex; background: #f2f2f7; padding: 3px; border-radius: 9999px; margin-bottom: 64px;
+    }
+    .cw-btn {
+      border: none; background: transparent; padding: 6px 18px; border-radius: 9999px;
+      font-size: 13px; font-weight: 500; color: #6e6e73; cursor: pointer;
+    }
+    .cw-btn.active { background: #ffffff; color: #0d0d0d; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .work-box {
+      width: 100%; max-width: 680px; border: 1px solid #e5e5ea; border-radius: 20px;
+      padding: 18px; box-shadow: 0 6px 24px rgba(0,0,0,0.05); margin-top: 20px;
+    }
+    .work-cards {
+      width: 100%; max-width: 680px; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 12px; margin-top: 14px;
+    }
+    .w-card {
+      border: 1px solid #ececef; border-radius: 14px; padding: 14px; background: #ffffff;
+      transition: transform 160ms var(--ease-spring), box-shadow 160ms ease;
+    }
+    .w-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+
+    /* ============================================================
+       SCREEN 6: DIGITALMAKER AI COMPANION DARK SAAS
+       ============================================================ */
+    .dm-shell {
+      flex: 1; display: flex; background: #0b0e17; color: #f8fafc; min-height: 0;
+    }
+    .dm-side {
+      width: 210px; background: #0f1320; border-right: 1px solid #1e263b;
+      padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+    }
+    .dm-nav-item {
+      padding: 9px 12px; border-radius: 10px; font-size: 13px; color: #94a3b8;
+      cursor: pointer; transition: background 140ms ease, color 140ms ease;
+    }
+    .dm-nav-item.active { background: #2563eb; color: #ffffff; font-weight: 600; }
+    .dm-main { flex: 1; padding: 24px 28px; overflow-y: auto; }
+    .dm-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px;
+    }
+    .dm-video-card {
+      background: #151b2c; border: 1px solid #222b42; border-radius: 14px; overflow: hidden;
+      transition: transform 180ms var(--ease-spring), border-color 180ms ease;
+    }
+    .dm-video-card:hover { transform: translateY(-3px); border-color: #3b82f6; }
+    .dm-thumb {
+      height: 112px; background: linear-gradient(135deg, #1e293b, #0f172a);
+      position: relative; padding: 10px; display: flex; align-items: flex-end;
+    }
+    .dm-badge {
+      background: #ea580c; color: #ffffff; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      background: #0d0d0d; color: #ffffff; padding: 10px 18px; border-radius: 9999px;
+      font-size: 13px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      display: none; z-index: 300;
+    }
+    .toast.show { display: block; animation: toastSlideUp 240ms var(--ease-spring); }
+  </style>
+</head>
+<body>
+
+  <!-- Reference Switcher Bar -->
+  <header class="ref-bar">
+    <div class="ref-brand">
+      <span class="ref-pill-dot"></span>
+      <span>ChatGPT Dots · 1:1 Animated UI/GUI Pack</span>
+    </div>
+    <nav class="ref-nav">
+      <button class="ref-tab active" onclick="switchView('chat', this)">1. Dot Chat + HITL + Drawer</button>
+      <button class="ref-tab" onclick="switchView('onboarding', this)">2. Onboarding (3 Steps)</button>
+      <button class="ref-tab" onclick="switchView('guardrails', this)">3. Custom Instructions</button>
+      <button class="ref-tab" onclick="switchView('plugins', this)">4. Plugins · MCP · OAuth</button>
+      <button class="ref-tab" onclick="switchView('work', this)">5. Chat | Work Home</button>
+      <button class="ref-tab" onclick="switchView('digitalmaker', this)">6. DigitalMaker AI (Dark)</button>
+      <button class="ref-tab" onclick="switchView('routers', this)">7. ⚡ OpenRouter &amp; Free Routers</button>
+      <button class="ref-tab" onclick="switchView('tailscale', this)">8. 📱 Tailscale Mobile &amp; Zapier MCP</button>
+      <button class="ref-tab" onclick="switchView('vault', this)">9. 🧩 112-Skill Vault</button>
+    
+    </nav>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Collapsed ChatGPT Rail -->
+    <aside class="left-rail" id="globalRail">
+      <div class="rail-stack">
+        <button class="rail-btn" title="Toggle sidebar">☰</button>
+        <button class="rail-btn" title="New chat" onclick="switchView('work', document.querySelectorAll('.ref-tab')[4])">✎</button>
+        <button class="rail-btn" title="Search">⌕</button>
+        <button class="rail-btn active" id="railDotBtn" title="Dot (Jarvis)" onclick="switchView('chat', document.querySelectorAll('.ref-tab')[0])">✦</button>
+        <button class="rail-btn" title="Plugins" onclick="switchView('plugins', document.querySelectorAll('.ref-tab')[3])">⊞</button>
+      </div>
+      <div class="rail-stack">
+        <button class="rail-btn" title="Settings / Guardrails" onclick="switchView('guardrails', document.querySelectorAll('.ref-tab')[2])">⚙</button>
+        <div class="rail-avatar" title="Sam">S</div>
+      </div>
+    </aside>
+
+    <!-- ==========================================================
+         VIEW 1: MAIN DOT CHAT + HITL + PROFILE DRAWER
+         ========================================================== -->
+    <section id="view-chat" class="view-pane active">
+      <div class="chat-main">
+        <div class="chat-top-fade"></div>
+
+        <header class="chat-header">
+          <div class="header-left-tools">
+            <button class="demo-play-btn" onclick="runLiveDemoFlow()">▶ Play 1:1 Demo Flow</button>
+          </div>
+
+          <div class="dot-id-trigger" onclick="toggleDrawer()" title="Open Jarvis Profile">
+            <div id="headerAvatarSlot" class="float-slow"></div>
+            <div class="dot-title-row"><span id="headerDotName">Jarvis</span> <span style="font-size:10px; color:#8e8e93;">⌄</span></div>
+            <div id="headerLiveStatus" class="dot-live-status" style="color:#8e8e93;">Always on · Cloud browser</div>
+          </div>
+
+          <div class="header-right-tools">
+            <button class="hdr-icon-btn" title="Voice call Jarvis" onclick="showToast('Calling Jarvis (Voice mode)...')">📞</button>
+            <button class="hdr-icon-btn" title="Toggle Profile Drawer" onclick="toggleDrawer()">◫</button>
+          </div>
+        </header>
+
+        <div class="chat-scroll" id="chatScroll">
+          <div class="chat-stream" id="chatStream">
+            <!-- Populated cleanly on load & replayable via Play 1:1 Demo Flow -->
+          </div>
+        </div>
+
+        <div class="composer-dock">
+          <form class="composer-pill" onsubmit="sendUserMessage(event)">
+            <button type="button" class="comp-icon" title="Attach or Plugins" onclick="showToast('Connected: Digital Maker AI (MCP)')">＋</button>
+            <input type="text" id="chatInput" placeholder="Send a message" autocomplete="off" />
+            <button type="button" class="comp-icon" title="Voice input" onclick="showToast('Voice dictation ready')">🎙</button>
+            <button type="submit" class="comp-send" title="Send">↑</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Profile Drawer (320px) -->
+      <aside class="profile-drawer" id="profileDrawer">
+        <div class="drawer-head">
+          <button class="drawer-avatar-btn" id="drawerAvatarSlot" onclick="openCharacterModal()" title="Change character"></button>
+          <div class="drawer-name" id="drawerDotName">Jarvis</div>
+        </div>
+
+        <div class="seg-control" id="drawerSeg" data-tab="customize">
+          <div class="seg-thumb"></div>
+          <button class="seg-btn" onclick="setDrawerTab('activity', this)">Activity</button>
+          <button class="seg-btn active" onclick="setDrawerTab('customize', this)">Customize</button>
+        </div>
+
+        <div id="drawer-customize">
+          <div class="d-row" onclick="showToast('Connect Email via Google OAuth')"><span class="d-left">✉️ Email</span><span class="d-blue">Connect</span></div>
+          <div class="d-row" onclick="showToast('Connect Calendar via Google OAuth')"><span class="d-left">📅 Calendar</span><span class="d-blue">Connect</span></div>
+          <div class="d-row" onclick="showToast('Connect Google Drive Files')"><span class="d-left">📁 Files</span><span class="d-blue">Connect</span></div>
+          <div class="d-row"><span class="d-left">🔑 Passwords</span><span class="d-muted">0 items</span></div>
+          <div class="d-row" onclick="showToast('Gmail, Drive, Digital Maker AI, Calendar, Contacts')"><span class="d-muted">Show 5 more ⌄</span></div>
+
+          <div class="d-row" onclick="openCharacterModal()"><span class="d-left">🎭 Character</span><span class="d-muted">›</span></div>
+          <div class="d-row" onclick="switchView('guardrails', document.querySelectorAll('.ref-tab')[2])"><span class="d-left">📝 Instructions</span><span class="d-muted">›</span></div>
+          <div class="d-row"><span class="d-left">💻 Devices</span><span class="d-muted">1 added</span></div>
+
+          <div class="d-label">Jarvis's contact info</div>
+          <div class="d-row"><span class="d-left">💬 Text messaging</span><span class="d-muted">Unavailable</span></div>
+          <div class="d-row" onclick="showToast('Set up dedicated Jarvis email address')"><span class="d-left">📧 Email</span><span class="d-blue">Set up</span></div>
+        </div>
+
+        <div id="drawer-activity" style="display:none;">
+          <div class="activity-card">
+            <div style="font-size:13px; font-weight:600;">History Outliers Scan</div>
+            <div style="font-size:11.5px; color:#6e6e73; margin-top:3px;">Digital Maker AI · 3 breakout videos found</div>
+            <div style="font-size:11px; color:#34c759; font-weight:600; margin-top:6px;">● Completed</div>
+          </div>
+          <div class="activity-card">
+            <div style="font-size:13px; font-weight:600;">1896 New York Documentary</div>
+            <div style="font-size:11.5px; color:#6e6e73; margin-top:3px;" id="activityRenderStatus">Waiting for narrator approval</div>
+            <div style="font-size:11px; color:#168bff; font-weight:600; margin-top:6px;" id="activityRenderDot">● Action needed</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 2: 3-STEP ONBOARDING
+         ========================================================== -->
+    <section id="view-onboarding" class="view-pane">
+      <div class="onboard-wrap">
+        <div class="step-switcher">
+          <button class="step-btn active" onclick="setObStep(1, this)">1. Meet your dot</button>
+          <button class="step-btn" onclick="setObStep(2, this)">2. Google Apps</button>
+          <button class="step-btn" onclick="setObStep(3, this)">3. Cloud Browser</button>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="ob-1" class="ob-card-view active">
+          <div class="thought-pill anim-thought">I can tackle your to-do list</div>
+          <div id="obMascot1" class="float-slow" style="display:flex; justify-content:center; margin-bottom:18px;"></div>
+          <h1 class="ob-title">Meet your dot</h1>
+          <p class="ob-sub">Dots are proactive, always-on assistants that can save you time, money, and hassle</p>
+          <button class="cta-black" onclick="setObStep(2, document.querySelectorAll('.step-btn')[1])">Continue</button>
+          <div style="margin-top:14px; font-size:12px; color:#8e8e93; text-decoration:underline; cursor:pointer;">Read Europe and UK terms</div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="ob-2" class="ob-card-view">
+          <div class="orbit-stage">
+            <div class="orbit-chip" style="left:6px; top:12px; animation-delay:0s;">✉️</div>
+            <div class="orbit-chip" style="right:6px; top:14px; animation-delay:0.6s;">📅</div>
+            <div class="orbit-chip" style="left:16px; bottom:8px; animation-delay:1.1s;">👤</div>
+            <div class="orbit-chip" style="right:14px; bottom:8px; animation-delay:1.6s;">△</div>
+            <div id="obMascot2" class="float-slow"></div>
+          </div>
+          <h1 class="ob-title">Let your dot help you stay ahead</h1>
+          <p class="ob-sub">Connect Google to ChatGPT so your dot can highlight important emails, flag upcoming deadlines, and catch what you might miss.</p>
+          <div class="ob-list">
+            <div class="ob-row">
+              <div class="ob-row-left"><span class="app-badge">✉️</span><div><div style="font-size:14px; font-weight:600;">Gmail</div><div style="font-size:12px; color:#6e6e73;">Stays on top of important emails</div></div></div>
+              <button class="ios-toggle" data-on="true" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'"></button>
+            </div>
+            <div class="ob-row">
+              <div class="ob-row-left"><span class="app-badge">📅</span><div><div style="font-size:14px; font-weight:600;">Calendar</div><div style="font-size:12px; color:#6e6e73;">Keeps you prepared for every meeting</div></div></div>
+              <button class="ios-toggle" data-on="true" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'"></button>
+            </div>
+            <div class="ob-row">
+              <div class="ob-row-left"><span class="app-badge">👤</span><div><div style="font-size:14px; font-weight:600;">Contacts</div><div style="font-size:12px; color:#6e6e73;">Knows who matters to you</div></div></div>
+              <button class="ios-toggle" data-on="true" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'"></button>
+            </div>
+            <div class="ob-row">
+              <div class="ob-row-left"><span class="app-badge">△</span><div><div style="font-size:14px; font-weight:600;">Drive</div><div style="font-size:12px; color:#6e6e73;">Works with your docs, sheets, and slides</div></div></div>
+              <span style="font-size:12.5px; color:#6e6e73; font-weight:500;">Connected</span>
+            </div>
+          </div>
+          <button class="cta-black" onclick="setObStep(3, document.querySelectorAll('.step-btn')[2])">Continue to Google ↗</button>
+          <div style="margin-top:14px; font-size:13px; color:#6e6e73; cursor:pointer;" onclick="setObStep(3, document.querySelectorAll('.step-btn')[2])">Continue without connecting additional plugins</div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="ob-3" class="ob-card-view">
+          <div class="cloud-preview">
+            <div style="font-size:28px; font-weight:600; color:#3a3a3c; letter-spacing:-0.02em;">9:00</div>
+            <div style="margin-top:8px; font-size:11px; background:#ffffff; border:1px solid #e5e5ea; padding:4px 10px; border-radius:9999px; color:#6e6e73;">Dot's browser</div>
+            <span class="fake-cursor">🖱️</span>
+          </div>
+          <h1 class="ob-title">Choose where your dot can work</h1>
+          <p class="ob-sub">Your dot has its own browser in the cloud. You can also let it use your computer and change this anytime.</p>
+          <div class="ob-list">
+            <div class="ob-row" style="background:#f8faff; cursor:pointer;">
+              <div class="ob-row-left"><span class="app-badge">🌐</span><div><div style="font-size:14px; font-weight:600;">Your dot's browser</div><div style="font-size:12px; color:#6e6e73;">A cloud browser your dot uses to work online</div></div></div>
+              <span style="font-weight:700; color:#0d0d0d;">✓</span>
+            </div>
+            <div class="ob-row" style="cursor:pointer;">
+              <div class="ob-row-left"><span class="app-badge">💻</span><div><div style="font-size:14px; font-weight:600;">Your local computer</div><div style="font-size:12px; color:#6e6e73;">Work with your local files and ChatGPT conversations</div></div></div>
+              <button style="border:1px solid #dcdce0; background:#ffffff; border-radius:9999px; padding:5px 12px; font-size:12px; font-weight:500;">Open app</button>
+            </div>
+          </div>
+          <button class="cta-black" onclick="switchView('chat', document.querySelectorAll('.ref-tab')[0])">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 3: SETTINGS -> PERSONALIZATION -> CUSTOM INSTRUCTIONS
+         ========================================================== -->
+    <section id="view-guardrails" class="view-pane">
+      <aside class="settings-nav">
+        <div style="font-size:12.5px; color:#6e6e73; margin-bottom:14px; cursor:pointer;" onclick="switchView('chat', document.querySelectorAll('.ref-tab')[0])">← Back to app</div>
+        <div class="s-head">Account</div>
+        <div class="s-row">Security and login</div>
+        <div class="s-row">Profiles</div>
+        <div class="s-row">Parental controls</div>
+        <div class="s-row">Safety & wellbeing</div>
+        <div class="s-row">Usage</div>
+        <div class="s-row">Billing</div>
+        <div class="s-head">App</div>
+        <div class="s-row">General</div>
+        <div class="s-row">Shortcuts</div>
+        <div class="s-row">Notifications</div>
+        <div class="s-row">Voice</div>
+        <div class="s-row active">Personalization</div>
+        <div class="s-row">Pets</div>
+        <div class="s-row">Storage</div>
+        <div class="s-head">Integrations</div>
+        <div class="s-row" onclick="switchView('plugins', document.querySelectorAll('.ref-tab')[3])">Plugins</div>
+        <div class="s-row">Passwords</div>
+      </aside>
+      <div class="settings-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px;">
+          <span style="font-size:13.5px; color:#6e6e73; cursor:pointer;" onclick="switchView('chat', document.querySelectorAll('.ref-tab')[0])">← Back</span>
+          <div style="display:flex; gap:10px;">
+            <button style="border:1px solid #e5e5ea; background:#ffffff; padding:8px 16px; border-radius:9999px; font-size:13px; cursor:pointer;">Cancel</button>
+            <button style="border:none; background:#0d0d0d; color:#ffffff; padding:8px 18px; border-radius:9999px; font-size:13px; font-weight:600; cursor:pointer;" onclick="showToast('Custom instructions saved for Jarvis ✓')">Save</button>
+          </div>
+        </div>
+        <div style="max-width:620px; margin:0 auto;">
+          <h2 style="font-size:21px; font-weight:600;">Custom instructions</h2>
+          <p style="font-size:13.5px; color:#6e6e73; margin-top:4px;">Tell your dot what to prioritize and how to work with you</p>
+          <textarea class="rules-box">Always ask me before you make a video or use any of my Digital Maker AI minutes.
+Never post or upload anything to my YouTube channel.
+Don't send emails unless I say so. Drafts are fine.
+Never buy anything or upgrade any plan.</textarea>
+          <p style="font-size:12px; color:#8e8e93; margin-top:10px;">These instructions build on the dot defaults. Your dot may update its instruction based on your chats.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 4: PLUGINS + CUSTOM MCP SERVER + DARK OAUTH
+         ========================================================== -->
+    <section id="view-plugins" class="view-pane">
+      <div class="plugins-page">
+        <div class="plugins-inner">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2 style="font-size:24px; font-weight:600;">Plugins</h2>
+              <div style="display:flex; gap:16px; margin-top:10px; font-size:13.5px;">
+                <span style="font-weight:600; border-bottom:2px solid #0d0d0d; padding-bottom:6px;">Plugins</span>
+                <span style="color:#6e6e73; padding-bottom:6px;">Skills</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input placeholder="Search plugins" style="border:1px solid #e5e5ea; border-radius:9999px; padding:9px 16px; width:230px; font-size:13.5px; outline:none;" />
+              <div style="position:relative;">
+                <button style="background:#0d0d0d; color:#ffffff; border:none; border-radius:9999px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer;" onclick="document.getElementById('addDropdown').classList.toggle('open')">Add ⌄</button>
+                <div class="dropdown-menu open" id="addDropdown">
+                  <div class="dd-row">Create plugin</div>
+                  <div class="dd-row">Upload plugin archive</div>
+                  <div class="dd-row" style="background:#eff6ff; color:#1d4ed8; font-weight:600;" onclick="openOAuthModal()">＋ Add custom MCP server</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:13px; font-weight:600; color:#6e6e73; margin-top:24px;">Popular</div>
+          <div class="p-grid">
+            <div class="p-item"><div style="display:flex; align-items:center; gap:12px;"><span class="app-badge">△</span><div><div style="font-weight:600; font-size:14px;">Google Drive</div><div style="font-size:12px; color:#6e6e73;">Search Docs, Sheets, or Slides</div></div></div><span style="color:#8e8e93;">•••</span></div>
+            <div class="p-item"><div style="display:flex; align-items:center; gap:12px;"><span class="app-badge">✉️</span><div><div style="font-weight:600; font-size:14px;">Gmail</div><div style="font-size:12px; color:#6e6e73;">Search and manage Gmail</div></div></div><span style="font-size:18px; color:#6e6e73;">＋</span></div>
+            <div class="p-item"><div style="display:flex; align-items:center; gap:12px;"><span class="app-badge">📅</span><div><div style="font-weight:600; font-size:14px;">Google Calendar</div><div style="font-size:12px; color:#6e6e73;">Manage Google Calendar events</div></div></div><span style="font-size:18px; color:#6e6e73;">＋</span></div>
+            <div class="p-item"><div style="display:flex; align-items:center; gap:12px;"><span class="app-badge">🐙</span><div><div style="font-weight:600; font-size:14px;">GitHub</div><div style="font-size:12px; color:#6e6e73;">Find PRs, issues, CI, and publish flows</div></div></div><span style="font-size:18px; color:#6e6e73;">＋</span></div>
+          </div>
+
+          <div style="font-size:13px; font-weight:600; color:#6e6e73; margin-top:24px;">Personal (Custom MCP)</div>
+          <div class="p-grid">
+            <div class="p-item" style="border-color:#bfdbfe; background:#f8fbff; cursor:pointer;" onclick="openOAuthModal()">
+              <div style="display:flex; align-items:center; gap:12px;"><span class="app-badge" style="background:#2563eb; color:#fff;">🎬</span><div><div style="font-weight:600; font-size:14px;">Digital Maker AI</div><div style="font-size:12px; color:#6e6e73;">https://digitalmaker.ai/mcp-app</div></div></div>
+              <span style="color:#34c759; font-size:12px; font-weight:600;">Connected ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 5: CHAT | WORK HOME (06:56)
+         ========================================================== -->
+    <section id="view-work" class="view-pane">
+      <div class="work-wrap">
+        <div class="cw-pill">
+          <button class="cw-btn">Chat</button>
+          <button class="cw-btn active">Work</button>
+        </div>
+        <h1 style="font-size:28px; font-weight:500; letter-spacing:-0.02em;">What should we work on?</h1>
+        <div class="work-box">
+          <div style="color:#8e8e93; font-size:15px; min-height:46px;">Work with ChatGPT</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; border-top:1px solid #f4f4f6; padding-top:12px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12.5px; color:#52525b; padding:5px 10px; border-radius:9999px; background:#f5f5f7;">📁 Choose project</span>
+              <span style="font-size:12.5px; color:#52525b; padding:5px 10px; border-radius:9999px; background:#f5f5f7;">📎 Files</span>
+              <span style="font-size:12.5px; color:#1d4ed8; padding:5px 10px; border-radius:9999px; background:#eff6ff; font-weight:500;">⊞ Plugins (Digital Maker AI)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:12.5px; color:#52525b; font-weight:500;">GPT-5.3 Astra High ⌄</span>
+              <span style="width:30px; height:30px; border-radius:50%; background:#168bff; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:12px;">↑</span>
+            </div>
+          </div>
+        </div>
+        <div style="width:100%; max-width:680px; margin-top:26px; font-size:13px; color:#6e6e73; font-weight:500;">See what Work can do</div>
+        <div class="work-cards">
+          <div class="w-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>🛍️</span><span style="font-size:11.5px; color:#6e6e73; font-weight:600;">Try</span></div>
+            <div style="font-size:13.5px; font-weight:600;">Build an ebook demo store</div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:4px;">Showcase a real ebook with previews and a demo checkout</div>
+          </div>
+          <div class="w-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>✉️</span><span style="font-size:11.5px; color:#6e6e73; font-weight:600;">Try</span></div>
+            <div style="font-size:13.5px; font-weight:600;">Prepare your YouTube thumbnail queue</div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:4px;">Find unprocessed videos and prepare ten concepts per title</div>
+          </div>
+          <div class="w-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>✍️</span><span style="font-size:11.5px; color:#6e6e73; font-weight:600;">Try</span></div>
+            <div style="font-size:13.5px; font-weight:600;">Learn my writing style</div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:4px;">Get drafts that sound like you</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 6: DIGITALMAKER AI COMPANION DARK SAAS
+         ========================================================== -->
+    <section id="view-digitalmaker" class="view-pane">
+      <div class="dm-shell">
+        <aside class="dm-side">
+          <div style="font-size:15px; font-weight:700; padding:6px 10px 14px; color:#ffffff;">Digital Maker AI</div>
+          <div class="dm-nav-item active" onclick="setDmSub('outliers', this)">🔥 Trend Finder (Outliers)</div>
+          <div class="dm-nav-item" onclick="setDmSub('autopilot', this)">🚀 Autopilot Wizard</div>
+          <div class="dm-nav-item">🎬 Video Maker</div>
+          <div class="dm-nav-item">🖼 Image Maker</div>
+          <div class="dm-nav-item">📅 Social Scheduler</div>
+          <div class="dm-nav-item" style="margin-top:auto; border-top:1px solid #1e263b; padding-top:12px;">Sam · Ultimate (700 min)</div>
+        </aside>
+        <div class="dm-main">
+          <div id="dm-outliers">
+            <h2 style="font-size:24px; font-weight:700;">Find videos that <span style="color:#ea580c;">beat their channel</span></h2>
+            <div style="display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap;">
+              <input value="history" style="background:#151b2c; border:1px solid #222b42; color:#fff; padding:10px 14px; border-radius:10px; width:280px;" />
+              <button style="background:#ea580c; color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:600; cursor:pointer;">Find outliers</button>
+              <label style="font-size:13px; color:#94a3b8; display:flex; align-items:center; gap:8px; margin-left:auto;">
+                Faceless only <button class="ios-toggle" data-on="true" onclick="this.dataset.on = this.dataset.on === 'true' ? 'false' : 'true'"></button>
+              </label>
+            </div>
+            <div class="dm-grid">
+              <div class="dm-video-card">
+                <div class="dm-thumb"><span class="dm-badge">2,377x usual views</span></div>
+                <div style="padding:12px;"><div style="font-size:13.5px; font-weight:600;">How India Was Made?</div><div style="font-size:12px; color:#94a3b8; margin-top:4px;">VERADOX · 1.79M views · 3.5K subs</div></div>
+              </div>
+              <div class="dm-video-card">
+                <div class="dm-thumb"><span class="dm-badge">83x usual views</span></div>
+                <div style="padding:12px;"><div style="font-size:13.5px; font-weight:600;">The Dark History of Charnuckhool</div><div style="font-size:12px; color:#94a3b8; margin-top:4px;">History Express · 470K views</div></div>
+              </div>
+              <div class="dm-video-card">
+                <div class="dm-thumb"><span class="dm-badge">35x usual views</span></div>
+                <div style="padding:12px;"><div style="font-size:13.5px; font-weight:600;">How Did People Sleep Without Quilts in 1925?</div><div style="font-size:12px; color:#94a3b8; margin-top:4px;">Story Plug Studio · 6.04M views</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="dm-autopilot" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 style="font-size:22px; font-weight:700;">Autopilot — What kind of video?</h2>
+              <span style="background:#151b2c; border:1px solid #222b42; padding:6px 12px; border-radius:10px; font-size:12px;">5 / 700 minutes</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 240px; gap:18px; margin-top:18px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div style="background:#151b2c; border:2px solid #2563eb; border-radius:14px; padding:16px;"><div style="font-weight:600;">Documentary ✓</div><div style="font-size:12px; color:#94a3b8; margin-top:6px;">A narrated history or true-story video with period stills and maps.</div></div>
+                <div style="background:#151b2c; border:1px solid #222b42; border-radius:14px; padding:16px;"><div style="font-weight:600;">Multi Scene</div><div style="font-size:12px; color:#94a3b8; margin-top:6px;">A new AI image for every scene with captions.</div></div>
+                <div style="background:#151b2c; border:1px solid #222b42; border-radius:14px; padding:16px;"><div style="font-weight:600;">Whiteboard Animation</div><div style="font-size:12px; color:#94a3b8; margin-top:6px;">Hand-drawn illustrations sketched live.</div></div>
+                <div style="background:#151b2c; border:1px solid #222b42; border-radius:14px; padding:16px;"><div style="font-weight:600;">Animated Podcast</div><div style="font-size:12px; color:#94a3b8; margin-top:6px;">Two hosts in a natural back-and-forth conversation.</div></div>
+              </div>
+              <div style="background:#151b2c; border:1px solid #222b42; border-radius:14px; padding:16px; font-size:12.5px; line-height:1.8;">
+                <div style="font-weight:700; color:#94a3b8; margin-bottom:8px;">SUMMARY</div>
+                <div>Videos: <strong>3</strong></div>
+                <div>Schedule: <strong>Every day · 18:00</strong></div>
+                <div>Type: <strong>Documentary</strong></div>
+                <div>Aspect ratio: <strong>16:9 Landscape</strong></div>
+                <div>Safety cap: <strong>Max 2/day</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+    <!-- VIEW 7: OPENROUTER & ALL FREE ROUTERS STUDIO -->
+    <section id="view-routers" class="view-pane" style="overflow-y:auto; padding:28px 32px; background:#fafafa;">
+      <div style="max-width:920px; margin:0 auto; width:100%;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:24px; font-weight:700; letter-spacing:-0.02em;">⚡ OpenRouter & Free LLM Routers Engine</h2>
+            <p style="font-size:13.5px; color:#6e6e73; margin-top:4px;">$0/month automatic 429 rate-limit failover chain — works with OpenRouter (:free), Gemini, Groq, Cerebras, Mistral, GitHub Models, Hugging Face & Local Ollama</p>
+          </div>
+          <button class="demo-play-btn" onclick="showToast('Failover Test: OpenRouter (429) → Gemini Free (184ms) ✓')">▶ Test Auto-Failover</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:14px;">
+          <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>1. OpenRouter (:free)</strong><span style="font-size:11px; background:#e9f8ef; color:#137333; padding:3px 8px; border-radius:9999px; font-weight:600;">PRIMARY · $0</span></div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:6px;">openrouter/free · deepseek-r1:free · llama-3.3-70b:free</div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11.5px; color:#8e8e93;">openrouter.ai/api/v1</span><button class="ios-toggle" data-on="true" onclick="this.dataset.on=this.dataset.on==='true'?'false':'true'"></button></div>
+          </div>
+          <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>2. Google Gemini Free</strong><span style="font-size:11px; background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:9999px; font-weight:600;">FAILOVER #1</span></div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:6px;">gemini-2.5-flash · 1M context for 112 skills</div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11.5px; color:#8e8e93;">AI Studio OpenAI-Compat</span><button class="ios-toggle" data-on="true" onclick="this.dataset.on=this.dataset.on==='true'?'false':'true'"></button></div>
+          </div>
+          <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>3. Groq Free Tier</strong><span style="font-size:11px; background:#fff5e5; color:#b25e09; padding:3px 8px; border-radius:9999px; font-weight:600;"><200ms GUARDRAIL</span></div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:6px;">llama-3.3-70b-versatile · llama-3.1-8b-instant</div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11.5px; color:#8e8e93;">api.groq.com/openai/v1</span><button class="ios-toggle" data-on="true" onclick="this.dataset.on=this.dataset.on==='true'?'false':'true'"></button></div>
+          </div>
+          <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>4. Cerebras Free</strong><span style="font-size:11px; background:#f3e8ff; color:#7e22ce; padding:3px 8px; border-radius:9999px; font-weight:600;">2000+ TOK/S</span></div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:6px;">llama-3.3-70b · instant streaming responses</div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11.5px; color:#8e8e93;">api.cerebras.ai/v1</span><button class="ios-toggle" data-on="true" onclick="this.dataset.on=this.dataset.on==='true'?'false':'true'"></button></div>
+          </div>
+          <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>5. Mistral + GitHub + HF</strong><span style="font-size:11px; background:#f2f2f7; color:#3a3a3c; padding:3px 8px; border-radius:9999px; font-weight:600;">FREE BACKUP</span></div>
+            <div style="font-size:12px; color:#6e6e73; margin-top:6px;">mistral-small · gpt-4o-mini · Qwen2.5-72B</div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11.5px; color:#8e8e93;">3x Cloud Free Routers</span><button class="ios-toggle" data-on="true" onclick="this.dataset.on=this.dataset.on==='true'?'false':'true'"></button></div>
+          </div>
+          <div style="background:#0d0d10; color:#fff; border:1px solid #2c2c32; border-radius:16px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>6. Ollama / LM Studio</strong><span style="font-size:11px; background:#168bff; color:#fff; padding:3px 8px; border-radius:9999px; font-weight:600;">100% OFFLINE</span></div>
+            <div style="font-size:12px; color:#a1a1aa; margin-top:6px;">qwen2.5-coder:7b · Zero API keys, $0 forever</div>
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11.5px; color:#a1a1aa;">localhost:11434/v1</span><button class="ios-toggle" data-on="true" onclick="this.dataset.on=this.dataset.on==='true'?'false':'true'"></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 8: TAILSCALE MOBILE + ZAPIER MCP HITL -->
+    <section id="view-tailscale" class="view-pane" style="overflow-y:auto; padding:28px 32px; background:linear-gradient(180deg,#f8faff 0%,#ffffff 100%);">
+      <div style="max-width:920px; margin:0 auto; width:100%; display:grid; grid-template-columns:1fr 310px; gap:28px; align-items:center;">
+        <div>
+          <span style="font-size:12px; font-weight:600; color:#137333; background:#e9f8ef; padding:4px 10px; border-radius:9999px;">🔒 Tailscale Free Mesh · $0/mo Self-Hosted</span>
+          <h2 style="font-size:26px; font-weight:700; margin-top:10px; letter-spacing:-0.02em;">Text Your Local Bot From Anywhere</h2>
+          <p style="font-size:14px; color:#6e6e73; line-height:1.6; margin-top:8px;">Runs on your own PC/Mac via OpenRouter/Free Routers + Zapier MCP (Gmail, Drive, Notion). Every send or delete pauses for your 1-tap approval.</p>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top:18px;">
+            <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:14px; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+              <div style="font-size:13.5px; font-weight:600;">✉️ Send this email?</div>
+              <div style="font-size:12.5px; color:#6e6e73; margin-top:2px;">To Sam: December invoice (via Zapier MCP · Gmail)</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+                <button style="padding:8px; border-radius:10px; border:1px solid #e5e5ea; background:#fff; cursor:pointer;" onclick="showToast('Email cancelled')">No</button>
+                <button style="padding:8px; border-radius:10px; border:none; background:#168bff; color:#fff; font-weight:600; cursor:pointer;" onclick="this.textContent='Approved ✓'; this.style.background='#34c759'; showToast('Email sent via Zapier MCP ✓')">Approve</button>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #e5e5ea; border-radius:16px; padding:14px; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+              <div style="font-size:13.5px; font-weight:600;">🗑️ Delete 3 old files?</div>
+              <div style="font-size:12.5px; color:#6e6e73; margin-top:2px;">From your Downloads folder (Local Bridge)</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+                <button style="padding:8px; border-radius:10px; border:1px solid #e5e5ea; background:#fff; cursor:pointer;" onclick="showToast('Deletion blocked')">No</button>
+                <button style="padding:8px; border-radius:10px; border:none; background:#168bff; color:#fff; font-weight:600; cursor:pointer;" onclick="this.textContent='Approved ✓'; this.style.background='#34c759'; showToast('3 files moved to Trash ✓')">Approve</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Mobile Phone Preview -->
+        <div style="background:#0d0d10; padding:12px; border-radius:36px; box-shadow:0 24px 60px rgba(0,0,0,0.2);">
+          <div style="background:#fff; border-radius:26px; padding:16px; min-height:460px; display:flex; flex-direction:column;">
+            <div style="text-align:center; padding-bottom:10px; border-bottom:1px solid #f0f0f2;">
+              <div style="font-size:13px; font-weight:700;">Jarvis · Tailscale Private</div>
+              <div style="font-size:11px; color:#34c759;">● Encrypted WireGuard Connected</div>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px; padding:14px 0; font-size:13px;">
+              <div style="align-self:flex-end; background:#168bff; color:#fff; padding:9px 13px; border-radius:16px; max-width:85%;">Find my last invoice and email it to Sam</div>
+              <div style="align-self:flex-start; background:#f2f2f7; padding:9px 13px; border-radius:16px; max-width:85%;">On it. Found December_Invoice.pdf in Drive — waiting for your approval to send.</div>
+              <div style="align-self:flex-start; background:#e9f8ef; color:#137333; padding:9px 13px; border-radius:16px; max-width:85%; font-weight:500;">Done. I sent it to Sam. ✓</div>
+            </div>
+            <div style="border:1px solid #e5e5ea; border-radius:9999px; padding:8px 12px; font-size:12px; color:#8e8e93;">Message over Tailscale...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 9: 112-SKILL UNIFIED VAULT -->
+    <section id="view-vault" class="view-pane" style="overflow-y:auto; padding:28px 32px; background:#ffffff;">
+      <div style="max-width:920px; margin:0 auto; width:100%;">
+        <h2 style="font-size:24px; font-weight:700; letter-spacing:-0.02em;">🧩 Unified 123-File Prompt & 112-Skill Vault</h2>
+        <p style="font-size:13.5px; color:#6e6e73; margin-top:4px;">100% verbatim reference files bundled inside <code>references/</code> ready for Antigravity progressive-disclosure loading.</p>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-top:20px;">
+          <div style="border:1px solid #e5e5ea; border-radius:16px; padding:18px; background:#fafafa;">
+            <div style="font-size:12px; font-weight:700; color:#168bff;">OPENAI DOTS · 32 FILES</div>
+            <div style="font-size:16px; font-weight:600; margin-top:4px;">28 Skills + 4 Core Prompts</div>
+            <p style="font-size:12.5px; color:#6e6e73; margin-top:8px; line-height:1.5;">dreamer.md, voice.md, tools.md, available-skills.md + action-items, docs/sheets/slides-artifact, email, flights, form-filling, remote-environments, secure-me, software-engineering...</p>
+          </div>
+          <div style="border:1px solid #e5e5ea; border-radius:16px; padding:18px; background:#fafafa;">
+            <div style="font-size:12px; font-weight:700; color:#d97706;">ANTHROPIC CLAUDE DUET · 34 FILES</div>
+            <div style="font-size:16px; font-weight:600; margin-top:4px;">30 Skills + 4 Core Prompts</div>
+            <p style="font-size:12.5px; color:#6e6e73; margin-top:8px; line-height:1.5;">claude-duet.md, morning-brief.md, check-in.md, thread.md + ui-cards, task-cards, calendar-cards, drip-cards, first-week-day-1..7, learn-how-i-write, designer, google-workspace...</p>
+          </div>
+          <div style="border:1px solid #e5e5ea; border-radius:16px; padding:18px; background:#fafafa;">
+            <div style="font-size:12px; font-weight:700; color:#0d0d0d;">XAI GROK BOT · 57 FILES</div>
+            <div style="font-size:16px; font-weight:600; margin-top:4px;">54 Skills + 3 Core/Ref Files</div>
+            <p style="font-size:12.5px; color:#6e6e73; margin-top:8px; line-height:1.5;">grok-bot.md, reference/app-ui.md, debugging-the-box.md + box-desktop, in-chat-forms, learn-from-demonstration, routines, send-on-behalf, skill-authoring + 22 site-playbooks...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+  <!-- CHARACTER PICKER MODAL -->
+  <div class="modal-overlay" id="charModal" onclick="if(event.target===this) closeCharacterModal()">
+    <div class="char-modal">
+      <button class="char-modal-save" onclick="saveCharacterModal()">Save</button>
+      <div id="modalPreviewSlot" class="float-slow" style="display:flex; justify-content:center; margin-top:4px;"></div>
+      <input class="char-name-input" id="modalNameInput" value="Jarvis" />
+      <div class="char-grid" id="defaultCharGrid"></div>
+      <div style="font-size:12px; font-weight:600; color:#8e8e93; margin-top:4px;">Custom</div>
+      <div class="char-grid" id="customCharGrid"></div>
+    </div>
+  </div>
+
+  <!-- DARK OAUTH MODAL -->
+  <div class="modal-overlay" id="oauthModal" onclick="if(event.target===this) closeOAuthModal()">
+    <div class="oauth-card">
+      <div style="font-size:12px; color:#60a5fa; font-weight:600; margin-bottom:6px;">🎬 Digital Maker AI</div>
+      <h3 style="font-size:18px; font-weight:600; line-height:1.35;">Allow ChatGPT to use your Digital Maker AI account?</h3>
+      <ul>
+        <li>See your account, plan and minutes left</li>
+        <li>See and open the videos, images and products you have made</li>
+        <li>Make videos, podcasts, images and products when you ask, using your minutes</li>
+        <li>Post to your connected social accounts only when you ask</li>
+      </ul>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px; border-radius:10px; font-weight:500; cursor:pointer;" onclick="closeOAuthModal()">Cancel</button>
+        <button style="background:#2563eb; color:#ffffff; border:none; padding:10px; border-radius:10px; font-weight:600; cursor:pointer;" onclick="closeOAuthModal(); showToast('Digital Maker AI MCP connected to Jarvis ✓')">Allow</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       3D SOFT-CLAY SVG MASCOT GENERATOR
+       ============================================================ */
+    const MASCOTS = {
+      cloud:  { c1: '#ffffff', c2: '#e8eefc', c3: '#cfd9f2', eye: '#1d1d1f', shape: 'cloud' },
+      robot:  { c1: '#60a5fa', c2: '#2563eb', c3: '#1e3a8a', eye: '#ffffff', shape: 'robot' },
+      yellow: { c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', eye: '#1d1d1f', shape: 'blob' },
+      pink:   { c1: '#f9a8d4', c2: '#ec4899', c3: '#be185d', eye: '#1d1d1f', shape: 'blob' },
+      orange: { c1: '#fdba74', c2: '#f97316', c3: '#c2410c', eye: '#1d1d1f', shape: 'blob' },
+      green:  { c1: '#86efac', c2: '#22c55e', c3: '#15803d', eye: '#1d1d1f', shape: 'blob' },
+      purple: { c1: '#d8b4fe', c2: '#9333ea', c3: '#6b21a8', eye: '#ffffff', shape: 'blob' },
+      drop:   { c1: '#93c5fd', c2: '#3b82f6', c3: '#1d4ed8', eye: '#1d1d1f', shape: 'drop' },
+      flame:  { c1: '#fde047', c2: '#f97316', c3: '#dc2626', eye: '#1d1d1f', shape: 'drop' },
+      owl:    { c1: '#d6d3d1', c2: '#78716c', c3: '#44403c', eye: '#fef08a', shape: 'robot' },
+    };
+
+    let currentMascotKey = 'robot';
+    let currentDotName = 'Jarvis';
+
+    function renderMascotSVG(key, size = 38) {
+      const m = MASCOTS[key] || MASCOTS.robot;
+      const gid = 'g_' + key + '_' + Math.random().toString(36).slice(2, 7);
+      const antenna = m.shape === 'robot'
+        ? `<line x1="32" y1="6" x2="32" y2="14" stroke="${m.c2}" stroke-width="3" stroke-linecap="round"/>
+           <circle cx="32" cy="5" r="3.5" fill="${m.c1}"/>`
+        : '';
+      const body = m.shape === 'cloud'
+        ? `<path d="M16 48 C10 48 8 40 12 35 C10 24 19 14 32 14 C45 14 54 24 52 35 C56 40 54 48 48 48 Z" fill="url(#${gid})"/>`
+        : m.shape === 'drop'
+        ? `<path d="M32 10 C44 24 52 33 52 42 C52 51 43 56 32 56 C21 56 12 51 12 42 C12 33 20 24 32 10 Z" fill="url(#${gid})"/>`
+        : `<rect x="12" y="14" width="40" height="40" rx="18" fill="url(#${gid})"/>`;
+
+      return `
+        <svg class="mascot-svg" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <radialGradient id="${gid}" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="${m.c1}"/>
+              <stop offset="65%" stop-color="${m.c2}"/>
+              <stop offset="100%" stop-color="${m.c3}"/>
+            </radialGradient>
+          </defs>
+          ${antenna}
+          ${body}
+          <ellipse cx="25" cy="24" rx="6" ry="3" fill="rgba(255,255,255,0.45)" transform="rotate(-18 25 24)"/>
+          <g class="eye-group">
+            <ellipse cx="25" cy="34" rx="3" ry="4.2" fill="${m.eye}"/>
+            <ellipse cx="39" cy="34" rx="3" ry="4.2" fill="${m.eye}"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function syncMascotUI() {
+      document.getElementById('headerAvatarSlot').innerHTML = renderMascotSVG(currentMascotKey, 36);
+      document.getElementById('drawerAvatarSlot').innerHTML = renderMascotSVG(currentMascotKey, 66);
+      document.getElementById('modalPreviewSlot').innerHTML = renderMascotSVG(currentMascotKey, 74);
+      document.getElementById('headerDotName').textContent = currentDotName;
+      document.getElementById('drawerDotName').textContent = currentDotName;
+      document.getElementById('obMascot1').innerHTML = renderMascotSVG('cloud', 88);
+      document.getElementById('obMascot2').innerHTML = renderMascotSVG('cloud', 76);
+    }
+
+    /* ============================================================
+       CHAT STREAM + 1:1 VERBATIM CONTENT + LIVE ANIMATED REPLAY
+       ============================================================ */
+    const chatStream = document.getElementById('chatStream');
+    const chatScroll = document.getElementById('chatScroll');
+
+    function scrollChatBottom() {
+      requestAnimationFrame(() => { chatScroll.scrollTop = chatScroll.scrollHeight; });
+    }
+
+    function appendBubble(role, html, opts = {}) {
+      const wrap = document.createElement('div');
+      wrap.className = `msg-wrap ${role} ${role === 'dot' ? 'anim-msg-dot' : 'anim-msg-user'}`;
+      if (opts.quote) {
+        wrap.innerHTML += `<div class="reply-quote">↳ ${opts.quote}</div>`;
+      }
+      if (opts.rawCard) {
+        wrap.innerHTML += html;
+      } else {
+        wrap.innerHTML += `<div class="bubble ${role}">${html}</div>`;
+      }
+      if (opts.replies) {
+        wrap.innerHTML += `<div class="reply-counter">${opts.replies}</div>`;
+      }
+      chatStream.appendChild(wrap);
+      scrollChatBottom();
+      return wrap;
+    }
+
+    function buildOutliersCardHTML() {
+      return `
+        I found three long-form history videos on channels Digital Maker AI marked as faceless, all uploaded in the last 30 days. I picked these for both their views per day and how far they beat their channel's usual views.
+        <div class="outlier-item">
+          <strong>1. Everyday survival</strong><br/>
+          <a href="#video1" onclick="event.preventDefault()">How Did People Sleep Without Quilts in the Winter of 1925?</a> · Story Plug Studio · Nov 25<br/>
+          <strong>6.04M+ views · 35x usual · ~208K/day average</strong><br/>
+          <strong>Your title:</strong> How New York Survived the Summer of 1896 Without AC<br/>
+          <strong>Hook:</strong> "The sun went down, but the tenements stayed hot. New Yorkers took to rooftops and parks to sleep. Follow one night through the city to see what it took to cool down before air conditioning." <span class="cite-chip">Historical background</span>
+        </div>
+        <div class="outlier-item">
+          <strong>2. A city changed by disaster</strong><br/>
+          <a href="#video2" onclick="event.preventDefault()">The Dark History of Charnuckhool</a> · History Express · Dec 2<br/>
+          <strong>470K+ views · 83x usual · ~20.4K/day average</strong><br/>
+          <strong>Your title:</strong> The Caribbean City That Thought It Was Safe<br/>
+          <strong>Hook:</strong> "Ash was falling on Saint-Pierre, but people had seen Mount Pelée stir before. This time was different. What made a city at the foot of a volcano believe it was the safest place to be?" <span class="cite-chip">USGS account</span>
+        </div>
+        <div class="outlier-item">
+          <strong>3. How a country took shape</strong><br/>
+          <a href="#video3" onclick="event.preventDefault()">How India Was Made?</a> · VERADOX · Nov 25<br/>
+          <strong>1.79M+ views · 2,377x usual · ~62K/day average</strong><br/>
+          <strong>Your title:</strong> How Nigeria Became One Country<br/>
+          <strong>Hook:</strong> "In 1914, Britain joined two colonial administrations into one. But the people living there already had their own kingdoms, trade routes, and political systems. Start with the map before the merger, then show what changed and what a new border couldn't erase." <span class="cite-chip">1915 Nigeria Handbook</span>
+        </div>
+        <div class="outlier-item">
+          <strong>I'd make the New York one first.</strong> The breakout with the strongest daily pace asks a question anyone can picture: how did people sleep? A rooftop full of sleepers gives you an opening shot that answers why viewers should care before you explain any history.
+        </div>
+      `;
+    }
+
+    function buildHITLCardHTML() {
+      return `
+        <div class="hitl-bubble">
+          <div class="hitl-copy">
+            Ready to make <strong>How New York Survived the Summer of 1896 Without AC</strong> as a 3-minute, 16:9 documentary with narrated, period-style stills. I'll use Brody, a US narrator. Can I start the render using 3 Digital Maker AI video minutes? Nothing will be uploaded to YouTube.
+          </div>
+          <div class="hitl-stack">
+            <button class="hitl-opt" onclick="handleHITL(this, 'Brody')"><span>Start with Brody</span></button>
+            <button class="hitl-opt" onclick="handleHITL(this, 'Ava')"><span>Start with Ava</span></button>
+            <button class="hitl-opt" onclick="handleHITL(this, 'Hold')"><span>Hold off</span></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleHITL(btn, choice) {
+      const stack = btn.closest('.hitl-stack');
+      stack.querySelectorAll('.hitl-opt').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('selected');
+      });
+      btn.classList.add('selected');
+      btn.innerHTML = `<span>${btn.textContent}</span><span>✓</span>`;
+
+      const statusEl = document.getElementById('headerLiveStatus');
+      if (choice === 'Hold') {
+        appendBubble('dot', 'Got it — holding off on the render until you give the go-ahead.');
+        return;
+      }
+      appendBubble('dot', `${choice} it is.`);
+      statusEl.textContent = 'Rendering 1896 New York documentary...';
+      statusEl.className = 'dot-live-status status-shimmer';
+      document.getElementById('activityRenderStatus').textContent = `Rendering with ${choice} (3 min)`;
+      document.getElementById('activityRenderDot').textContent = '● Running in background';
+
+      setTimeout(() => {
+        appendBubble('dot', 'The render has started. I requested 3 minutes, but Digital Maker AI estimates about 2 from the script. I\'ll check the finished runtime and bring the private preview back here.');
+      }, 450);
+
+      setTimeout(() => {
+        statusEl.textContent = 'Always on · Cloud browser';
+        statusEl.className = 'dot-live-status';
+        statusEl.style.color = '#8e8e93';
+        document.getElementById('activityRenderStatus').textContent = 'Preview ready · 2 min documentary';
+        document.getElementById('activityRenderDot').textContent = '● Completed';
+        document.getElementById('activityRenderDot').style.color = '#34c759';
+        appendBubble('dot', 'Yes, <a href="#preview" onclick="event.preventDefault(); showToast(\'Opening 1896 New York Documentary Preview...\')">watch the New York documentary here</a>. It rendered at 2 minutes, not the 3 you asked for. Want me to extend the narration and re-render it? That uses one included re-render and no additional video minutes.');
+      }, 1500);
+    }
+
+    function loadInitialChat() {
+      chatStream.innerHTML = '<div class="ts-divider">Today 12:10 PM</div>';
+      appendBubble('dot', "Hi Sam! I'm your dot, an AI assistant. I can spot ways to help before you ask and learn to get work done your way.");
+      appendBubble('dot', 'Want to give me a name?');
+      appendBubble('user', 'Jarvis');
+      appendBubble('dot', "Jarvis it is. I'll start looking for ways to help. Anything top of mind?");
+      appendBubble('user', 'Using Digital Maker AI, find me 3 history videos on faceless channels that are breaking out right now, outliers from the past month. For each one, give me a documentary-style video idea I could make, with a title and a hook.');
+      appendBubble('dot', "I'll focus on videos that are outperforming their own channels, not just pulling big views.");
+      appendBubble('dot', buildOutliersCardHTML());
+      appendBubble('user', "Let's go with the New York one. Make it into a 3-minute documentary video with Digital Maker AI, landscape, using the documentary format.", { replies: '3 replies' });
+      appendBubble('dot', 'The rooftop sleepers would make a strong opening scene.');
+      appendBubble('dot', buildHITLCardHTML(), { rawCard: true, quote: "Let's go with the New York one. Make it into a 3-minute docum..." });
+    }
+
+    let demoTimers = [];
+    function runLiveDemoFlow() {
+      demoTimers.forEach(clearTimeout);
+      demoTimers = [];
+      chatStream.innerHTML = '<div class="ts-divider">Today 12:10 PM</div>';
+      const statusEl = document.getElementById('headerLiveStatus');
+
+      const schedule = (ms, fn) => demoTimers.push(setTimeout(fn, ms));
+
+      schedule(120, () => appendBubble('user', 'Using Digital Maker AI, find me 3 history videos on faceless channels that are breaking out right now, outliers from the past month. For each one, give me a documentary-style video idea I could make, with a title and a hook.'));
+      schedule(650, () => {
+        statusEl.textContent = 'Reviewing breakout video candidates';
+        statusEl.className = 'dot-live-status status-shimmer';
+        const t = document.createElement('div');
+        t.id = 'liveTyping';
+        t.className = 'msg-wrap dot anim-msg-dot';
+        t.innerHTML = '<div class="typing-pill"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span></div>';
+        chatStream.appendChild(t);
+        scrollChatBottom();
+      });
+      schedule(1650, () => {
+        const t = document.getElementById('liveTyping'); if (t) t.remove();
+        appendBubble('dot', "I'll focus on videos that are outperforming their own channels, not just pulling big views.");
+      });
+      schedule(2500, () => {
+        statusEl.textContent = 'Always on · Cloud browser';
+        statusEl.className = 'dot-live-status';
+        statusEl.style.color = '#8e8e93';
+        appendBubble('dot', buildOutliersCardHTML());
+      });
+      schedule(3600, () => {
+        appendBubble('user', "Let's go with the New York one. Make it into a 3-minute documentary video with Digital Maker AI, landscape, using the documentary format.", { replies: '3 replies' });
+      });
+      schedule(4300, () => appendBubble('dot', 'The rooftop sleepers would make a strong opening scene.'));
+      schedule(4950, () => appendBubble('dot', buildHITLCardHTML(), { rawCard: true, quote: "Let's go with the New York one. Make it into a 3-minute docum..." }));
+    }
+
+    function sendUserMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      appendBubble('user', val);
+      setTimeout(() => {
+        appendBubble('dot', `Got it — I've noted that and will keep it in mind for future tasks.`);
+      }, 450);
+    }
+
+    /* ============================================================
+       DRAWER, CHARACTER MODAL & NAVIGATION
+       ============================================================ */
+    function toggleDrawer() {
+      document.getElementById('profileDrawer').classList.toggle('collapsed');
+    }
+
+    function setDrawerTab(tab, btn) {
+      const seg = document.getElementById('drawerSeg');
+      seg.dataset.tab = tab;
+      seg.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('drawer-customize').style.display = tab === 'customize' ? 'block' : 'none';
+      document.getElementById('drawer-activity').style.display = tab === 'activity' ? 'block' : 'none';
+    }
+
+    function openCharacterModal() {
+      document.getElementById('modalNameInput').value = currentDotName;
+      document.getElementById('charModal').classList.add('open');
+
+      const defKeys = ['cloud', 'yellow', 'pink', 'orange', 'green', 'purple'];
+      const defGrid = document.getElementById('defaultCharGrid');
+      defGrid.innerHTML = `<div class="char-cell" onclick="showToast('Create custom 3D character')">＋</div>` +
+        defKeys.slice(0, 4).map(k => `<div class="char-cell ${k===currentMascotKey?'selected':''}" onclick="selectMascot('${k}', this)">${renderMascotSVG(k, 38)}</div>`).join('');
+
+      // Authentic skeleton shimmer before Custom 3D avatars pop in (matches 04:36 -> 04:40)
+      const custGrid = document.getElementById('customCharGrid');
+      custGrid.innerHTML = Array(5).fill('<div class="char-cell"><div class="skeleton-circle" style="width:34px; height:34px; border-radius:50%;"></div></div>').join('');
+      const custKeys = ['purple', 'robot', 'drop', 'flame', 'owl'];
+      setTimeout(() => {
+        custGrid.innerHTML = custKeys.map((k, i) =>
+          `<div class="char-cell anim-msg-dot ${k===currentMascotKey?'selected':''}" style="animation-delay:${i*45}ms" onclick="selectMascot('${k}', this)">${renderMascotSVG(k, 38)}</div>`
+        ).join('');
+      }, 420);
+    }
+
+    function selectMascot(key, cell) {
+      currentMascotKey = key;
+      document.querySelectorAll('.char-cell').forEach(c => c.classList.remove('selected'));
+      cell.classList.add('selected');
+      syncMascotUI();
+    }
+
+    function saveCharacterModal() {
+      const val = document.getElementById('modalNameInput').value.trim();
+      if (val) currentDotName = val;
+      syncMascotUI();
+      closeCharacterModal();
+      showToast(`${currentDotName} character updated ✓`);
+    }
+
+    function closeCharacterModal() { document.getElementById('charModal').classList.remove('open'); }
+    function openOAuthModal() { document.getElementById('oauthModal').classList.add('open'); }
+    function closeOAuthModal() { document.getElementById('oauthModal').classList.remove('open'); }
+
+    function setObStep(step, btn) {
+      document.querySelectorAll('.ob-card-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('ob-' + step).classList.add('active');
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function setDmSub(sub, item) {
+      document.querySelectorAll('.dm-nav-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('dm-outliers').style.display = sub === 'outliers' ? 'block' : 'none';
+      document.getElementById('dm-autopilot').style.display = sub === 'autopilot' ? 'block' : 'none';
+    }
+
+    function switchView(id, tabBtn) {
+      document.querySelectorAll('.view-pane').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('.ref-tab').forEach(t => t.classList.remove('active'));
+      if (tabBtn) tabBtn.classList.add('active');
+      document.getElementById('globalRail').style.display = id === 'digitalmaker' ? 'none' : 'flex';
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // Boot
+    syncMascotUI();
+    loadInitialChat();
+  </script>
+</body>
+</html>

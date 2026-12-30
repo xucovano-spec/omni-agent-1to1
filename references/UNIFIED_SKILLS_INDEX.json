@@ -1,0 +1,677 @@
+{
+  "total_skills": 112,
+  "skills": [
+    {
+      "provider": "openai_dots",
+      "skill": "action-items",
+      "path": "references/openai_dots/skills/action-items/SKILL.md",
+      "preview": "description: \"Manage your private to-do list for the user. Use to add or update tasks, record what they are waiting on, track blockers, mark"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "docs-artifact",
+      "path": "references/openai_dots/skills/docs-artifact/SKILL.md",
+      "preview": "description: \"Use when creating, editing, or reviewing a document for the user (Word, Google Docs, or a document delivered as PDF), or when "
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "document-signing",
+      "path": "references/openai_dots/skills/document-signing/SKILL.md",
+      "preview": "description: \"Review documents for signature or prepare a signing packet; verify fields and recipients while keeping sending and signing und"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "documents",
+      "path": "references/openai_dots/skills/documents/SKILL.md",
+      "preview": "description: \"Help choose a written document's audience, purpose, structure, evidence, or destination. For creating, editing, or inspecting "
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "email",
+      "path": "references/openai_dots/skills/email/SKILL.md",
+      "preview": "description: \"Read or triage email, clean up an inbox, draft or send messages, and check delivery. Use for the user's connected mailbox or y"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "faq",
+      "path": "references/openai_dots/skills/faq/SKILL.md",
+      "preview": "description: \"Explain how this assistant works and help users understand computer access, confirmation or login blocks, and Slack errors. Us"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "flights",
+      "path": "references/openai_dots/skills/flights/SKILL.md",
+      "preview": "description: \"Research, book, or manage flights, including check-in. Use when a trip calls for comparing itineraries or handling an existing"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "food-ordering",
+      "path": "references/openai_dots/skills/food-ordering/SKILL.md",
+      "preview": "description: \"Prepare restaurant food orders for delivery or pickup; use for cart, checkout and tracking. Placing the order requires authori"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "form-filling",
+      "path": "references/openai_dots/skills/form-filling/SKILL.md",
+      "preview": "description: \"Fill out online forms (Google Forms, Typeform and similar) or PDF, Word and DocuSign forms; prepare a reviewable draft and get"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "library",
+      "path": "references/openai_dots/skills/library/SKILL.md",
+      "preview": "description: Use ChatGPT Library when the user mentions their Library, asks to find or work with a Library-backed file, Site, or named file "
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "maintain-space",
+      "path": "references/openai_dots/skills/maintain-space/SKILL.md",
+      "preview": "description: Reconcile new evidence into existing ChatGPT Pages or a Space when the user requests upkeep. For a direct text correction, use "
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "manage-schedules",
+      "path": "references/openai_dots/skills/manage-schedules/SKILL.md",
+      "preview": "description: Review a ChatGPT Space page and its schedules, recommend useful recurring work, and create, update, or remove scheduled automat"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "o-computer-personalization",
+      "path": "references/openai_dots/skills/o-computer-personalization/SKILL.md",
+      "preview": "description: Use to change the wallpaper on the user's dot's computer and/or the accent color used for the Dock and window titlebars"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "organize-space",
+      "path": "references/openai_dots/skills/organize-space/SKILL.md",
+      "preview": "description: Organize existing ChatGPT Pages and Space structure when the user requests changes to that structure. Do not use for ordinary c"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "presentations",
+      "path": "references/openai_dots/skills/presentations/SKILL.md",
+      "preview": "description: \"Help choose a presentation's audience, story, outline, or use of evidence and visuals. For creating, editing, or inspecting ac"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "remote-environments",
+      "path": "references/openai_dots/skills/remote-environments/SKILL.md",
+      "preview": "description: \"Discover available task environments and create or continue tasks when the user names an environment or computer, or refers to"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "restaurant-booking",
+      "path": "references/openai_dots/skills/restaurant-booking/SKILL.md",
+      "preview": "description: \"Find an available table and make, change, or cancel an authorized restaurant reservation. Use when the user wants a booking ha"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "restaurant-recommendations",
+      "path": "references/openai_dots/skills/restaurant-recommendations/SKILL.md",
+      "preview": "description: \"Find restaurants that fit the people, occasion, location and budget. Use for choosing where to eat or order from, not for plac"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "scheduling",
+      "path": "references/openai_dots/skills/scheduling/SKILL.md",
+      "preview": "description: \"Find meeting or appointment times, create private calendar holds or invitations, and reschedule or cancel events within the us"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "secure-me",
+      "path": "references/openai_dots/skills/secure-me/SKILL.md",
+      "preview": "description: \"Find compromised passwords in the user's personal accounts, prepare official reset flows, hand over before the user enters and"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "sheets-artifact",
+      "path": "references/openai_dots/skills/sheets-artifact/SKILL.md",
+      "preview": "description: \"Use when creating, editing, or inspecting a spreadsheet or workbook (Excel, Google Sheets, or CSV), or when the task calls for"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "shopping",
+      "path": "references/openai_dots/skills/shopping/SKILL.md",
+      "preview": "description: \"Research products, compare offers, or place an authorized order using the user's needs, fit, budget, and deadline. Use for pur"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "sites",
+      "path": "references/openai_dots/skills/sites/SKILL.md",
+      "preview": "description: \"Use when creating or updating a website, web app, or browser game, or when a visual layout or interactive tool would help with"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "slack",
+      "path": "references/openai_dots/skills/slack/SKILL.md",
+      "preview": "description: \"Use when reading Slack conversations, deciding when to respond, or sending messages, files, and reactions in Slack.\""
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "slides-artifact",
+      "path": "references/openai_dots/skills/slides-artifact/SKILL.md",
+      "preview": "description: \"Use when the user asks to create, edit, or review slides or a presentation (PowerPoint or Google Slides), including when the t"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "software-engineering",
+      "path": "references/openai_dots/skills/software-engineering/SKILL.md",
+      "preview": "description: \"For use only in threads for this proactive personal assistant. Investigate software issues; inspect, write, review, or test co"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "write-page",
+      "path": "references/openai_dots/skills/write-page/SKILL.md",
+      "preview": "description: Create or edit requested Page/Space content, or use for prose you have already decided to save as a standalone Markdown file, o"
+    },
+    {
+      "provider": "openai_dots",
+      "skill": "writing-style",
+      "path": "references/openai_dots/skills/writing-style/SKILL.md",
+      "preview": "description: \"Draft or edit writing in the user's voice for the person who will read it and where it will appear. Use for messages, emails, "
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "attach-spreadsheet",
+      "path": "references/anthropic_claude_duet/skills/attach-spreadsheet/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "benepass-claim",
+      "path": "references/anthropic_claude_duet/skills/benepass-claim/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "brex-expense",
+      "path": "references/anthropic_claude_duet/skills/brex-expense/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "brief-relay",
+      "path": "references/anthropic_claude_duet/skills/brief-relay/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "calendar-cards",
+      "path": "references/anthropic_claude_duet/skills/calendar-cards/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "connectors",
+      "path": "references/anthropic_claude_duet/skills/connectors/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "copywriting",
+      "path": "references/anthropic_claude_duet/skills/copywriting/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "designer",
+      "path": "references/anthropic_claude_duet/skills/designer/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "doordash-order",
+      "path": "references/anthropic_claude_duet/skills/doordash-order/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "drip-cards",
+      "path": "references/anthropic_claude_duet/skills/drip-cards/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "expense-receipt",
+      "path": "references/anthropic_claude_duet/skills/expense-receipt/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-1",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-1/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-2",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-2/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-3",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-3/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-4",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-4/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-5",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-5/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-6",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-6/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "first-week-day-7",
+      "path": "references/anthropic_claude_duet/skills/first-week-day-7/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "gmail-attachments",
+      "path": "references/anthropic_claude_duet/skills/gmail-attachments/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "google-workspace",
+      "path": "references/anthropic_claude_duet/skills/google-workspace/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "learn-how-i-write",
+      "path": "references/anthropic_claude_duet/skills/learn-how-i-write/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "pages",
+      "path": "references/anthropic_claude_duet/skills/pages/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "recommend-connectors",
+      "path": "references/anthropic_claude_duet/skills/recommend-connectors/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "resy-reservation",
+      "path": "references/anthropic_claude_duet/skills/resy-reservation/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "share-browser-screenshot",
+      "path": "references/anthropic_claude_duet/skills/share-browser-screenshot/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "task-cards",
+      "path": "references/anthropic_claude_duet/skills/task-cards/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "teaching",
+      "path": "references/anthropic_claude_duet/skills/teaching/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "uber-ride",
+      "path": "references/anthropic_claude_duet/skills/uber-ride/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "ubereats-order",
+      "path": "references/anthropic_claude_duet/skills/ubereats-order/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "anthropic_claude_duet",
+      "skill": "ui-cards",
+      "path": "references/anthropic_claude_duet/skills/ui-cards/SKILL.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "accommodation-booking",
+      "path": "references/xai_grok_bot/skills/accommodation-booking.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "add-connector",
+      "path": "references/xai_grok_bot/skills/add-connector.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "agent-email",
+      "path": "references/xai_grok_bot/skills/agent-email.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "box-desktop",
+      "path": "references/xai_grok_bot/skills/box-desktop.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "channels",
+      "path": "references/xai_grok_bot/skills/channels.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "code-changes",
+      "path": "references/xai_grok_bot/skills/code-changes.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "export-bot-template",
+      "path": "references/xai_grok_bot/skills/export-bot-template.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "flight-booking",
+      "path": "references/xai_grok_bot/skills/flight-booking.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "food-ordering",
+      "path": "references/xai_grok_bot/skills/food-ordering.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "grocery-shopping",
+      "path": "references/xai_grok_bot/skills/grocery-shopping.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "group-chat-turns",
+      "path": "references/xai_grok_bot/skills/group-chat-turns.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "in-chat-forms",
+      "path": "references/xai_grok_bot/skills/in-chat-forms.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "job-search",
+      "path": "references/xai_grok_bot/skills/job-search.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "learn-from-demonstration",
+      "path": "references/xai_grok_bot/skills/learn-from-demonstration.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "no-connector-fallback",
+      "path": "references/xai_grok_bot/skills/no-connector-fallback.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "office-pptx",
+      "path": "references/xai_grok_bot/skills/office-pptx.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "orders-and-returns",
+      "path": "references/xai_grok_bot/skills/orders-and-returns.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "purchases",
+      "path": "references/xai_grok_bot/skills/purchases.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "recent-changes",
+      "path": "references/xai_grok_bot/skills/recent-changes.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "restaurant-booking",
+      "path": "references/xai_grok_bot/skills/restaurant-booking.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "restaurant-recommendations",
+      "path": "references/xai_grok_bot/skills/restaurant-recommendations.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "rideshare",
+      "path": "references/xai_grok_bot/skills/rideshare.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "routines",
+      "path": "references/xai_grok_bot/skills/routines.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "scheduling",
+      "path": "references/xai_grok_bot/skills/scheduling.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "send-on-behalf",
+      "path": "references/xai_grok_bot/skills/send-on-behalf.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "shopping",
+      "path": "references/xai_grok_bot/skills/shopping.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "sign-in",
+      "path": "references/xai_grok_bot/skills/sign-in.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-airbnb",
+      "path": "references/xai_grok_bot/skills/site-playbooks-airbnb.md",
+      "preview": "description: 'Airbnb site playbook: search stays or read one listing page, not host tools.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-bestbuy",
+      "path": "references/xai_grok_bot/skills/site-playbooks-bestbuy.md",
+      "preview": "description: 'Best Buy site playbook: search by name, or price, stock or pickup for a SKU.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-costco",
+      "path": "references/xai_grok_bot/skills/site-playbooks-costco.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-craigslist",
+      "path": "references/xai_grok_bot/skills/site-playbooks-craigslist.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-doordash",
+      "path": "references/xai_grok_bot/skills/site-playbooks-doordash.md",
+      "preview": "description: 'DoorDash site playbook: find stores, a menu, a cart, or a checkout read-back.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-ebay",
+      "path": "references/xai_grok_bot/skills/site-playbooks-ebay.md",
+      "preview": "description: 'eBay site playbook: find, price, or check a product listing.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-etsy",
+      "path": "references/xai_grok_bot/skills/site-playbooks-etsy.md",
+      "preview": "description: 'Etsy site playbook: find or price a product, not seller tools or shop apps.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-expedia",
+      "path": "references/xai_grok_bot/skills/site-playbooks-expedia.md",
+      "preview": "description: 'Expedia site playbook: compare flights, hotels, or travel options.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-facebook-marketplace",
+      "path": "references/xai_grok_bot/skills/site-playbooks-facebook-marketplace.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-fedex",
+      "path": "references/xai_grok_bot/skills/site-playbooks-fedex.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-google-flights",
+      "path": "references/xai_grok_bot/skills/site-playbooks-google-flights.md",
+      "preview": "description: 'Google Flights site playbook: cheapest fares or itineraries on a route.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-instacart",
+      "path": "references/xai_grok_bot/skills/site-playbooks-instacart.md",
+      "preview": "description: 'Instacart site playbook: search and add groceries to a cart, guest first.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-linkedin",
+      "path": "references/xai_grok_bot/skills/site-playbooks-linkedin.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-luma",
+      "path": "references/xai_grok_bot/skills/site-playbooks-luma.md",
+      "preview": "description: 'Luma site playbook: find events or read one event page, not host tools.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-opentable",
+      "path": "references/xai_grok_bot/skills/site-playbooks-opentable.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-realtor",
+      "path": "references/xai_grok_bot/skills/site-playbooks-realtor.md",
+      "preview": "description: 'Realtor.com site playbook: home listings or school ratings.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-resy",
+      "path": "references/xai_grok_bot/skills/site-playbooks-resy.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-southwest",
+      "path": "references/xai_grok_bot/skills/site-playbooks-southwest.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-target",
+      "path": "references/xai_grok_bot/skills/site-playbooks-target.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-united",
+      "path": "references/xai_grok_bot/skills/site-playbooks-united.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-ups",
+      "path": "references/xai_grok_bot/skills/site-playbooks-ups.md",
+      "preview": "description: 'UPS site playbook: track a package.'"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "site-playbooks-usps",
+      "path": "references/xai_grok_bot/skills/site-playbooks-usps.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "skill-authoring",
+      "path": "references/xai_grok_bot/skills/skill-authoring.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "slides-executor",
+      "path": "references/xai_grok_bot/skills/slides-executor.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "slides",
+      "path": "references/xai_grok_bot/skills/slides.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "source-control",
+      "path": "references/xai_grok_bot/skills/source-control.md",
+      "preview": "description: >-"
+    },
+    {
+      "provider": "xai_grok_bot",
+      "skill": "voice",
+      "path": "references/xai_grok_bot/skills/voice.md",
+      "preview": "description: >-"
+    }
+  ]
+}

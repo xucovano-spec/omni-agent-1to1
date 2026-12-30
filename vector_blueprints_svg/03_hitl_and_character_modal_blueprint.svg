@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif">
+  <rect width="920" height="420" fill="#FFFFFF"/>
+  <text x="32" y="36" font-size="16" font-weight="700" fill="#0D0D0D">Character Picker Modal (416px · Skeleton Shimmer -> 3D Spring Pop)</text>
+  <rect x="32" y="56" width="400" height="330" rx="22" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="2"/>
+  <rect x="354" y="72" width="60" height="26" rx="13" fill="#0D0D0D"/>
+  <text x="384" y="89" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FFFFFF">Save</text>
+  <circle cx="232" cy="112" r="30" fill="#2563EB"/>
+  <text x="232" y="162" text-anchor="middle" font-size="15" font-weight="700" fill="#0D0D0D">Jarvis</text>
+  <text x="56" y="190" font-size="11" font-weight="600" fill="#8E8E93">Default 5-col Grid (+ Create + 3D Plush)</text>
+  <rect x="56" y="200" width="352" height="54" rx="12" fill="#F6F6F8"/>
+  <text x="56" y="280" font-size="11" font-weight="600" fill="#8E8E93">Custom 5-col Grid (Skeleton 420ms -> Staggered Pop)</text>
+  <rect x="56" y="290" width="352" height="54" rx="12" fill="#EFF6FF" stroke="#168BFF"/>
+  <text x="470" y="110" font-size="13" font-weight="700" fill="#0D0D0D">Key 1:1 Animation Specs</text>
+  <text x="470" y="142" font-size="12" fill="#3A3A3C">• Modal Pop-in: 280ms cubic-bezier(0.34, 1.56, 0.64, 1)</text>
+  <text x="470" y="168" font-size="12" fill="#3A3A3C">• Custom Row Skeleton Shimmer: 420ms pulse before reveal</text>
+  <text x="470" y="194" font-size="12" fill="#3A3A3C">• Staggered Avatar Reveal: 45ms per tile</text>
+  <text x="470" y="220" font-size="12" fill="#3A3A3C">• Mascot Float &amp; Blink: 3.6s float / 5.2s eye blink</text>
+  <text x="470" y="246" font-size="12" fill="#3A3A3C">• Live Sync: Updates Header + Drawer + Modal instantly</text>
+</svg>

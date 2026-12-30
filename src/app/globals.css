@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme static {
+  /* Core Surfaces */
+  --color-bg-canvas: #ffffff;
+  --color-bg-rail: #f9f9fb;
+  --color-bg-subtle: #f5f5f7;
+  --color-bg-dot-bubble: #f2f2f7;
+  --color-bg-drawer: #ffffff;
+  --color-bg-dark-modal: #0d0d10;
+  --color-bg-dark-elevated: #18181d;
+
+  /* Brand & Interactive Accents */
+  --color-user-bubble: #168bff;
+  --color-user-bubble-hover: #0d7ae6;
+  --color-ios-green: #34c759;
+  --color-ink-primary: #111111;
+  --color-ink-secondary: #6e6e73;
+  --color-ink-tertiary: #8e8e93;
+  --color-ink-inverse: #ffffff;
+  --color-cta-black: #0d0d0d;
+
+  /* Borders */
+  --color-border-hairline: #e5e5ea;
+  --color-border-strong: #d1d1d6;
+  --color-border-dark: #2c2c32;
+
+  /* Semantic HITL & Status */
+  --color-status-success-bg: #e9f8ef;
+  --color-status-success-fg: #137333;
+  --color-status-warning-bg: #fff5e5;
+  --color-status-warning-fg: #b25e09;
+  --color-status-danger-bg: #feecee;
+  --color-status-danger-fg: #c5221f;
+
+  /* Typography */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* Layout Dimensions */
+  --spacing-rail: 52px;
+  --spacing-drawer: 320px;
+  --spacing-modal-picker: 416px;
+  --spacing-modal-mcp: 480px;
+  --spacing-chat-max: 720px;
+  --spacing-composer-max: 680px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-bubble: 18px;
+  --radius-bubble-tight: 4px;
+  --radius-card: 20px;
+  --radius-modal: 24px;
+  --radius-composer: 28px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-composer: 0 2px 6px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 12px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-modal-dark: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-toggle-thumb: 0 1px 3px rgba(0, 0, 0, 0.18), 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ==========================================================================
+   1:1 Motion & Micro-Interaction Library (from ui_design_system/animations.css)
+   ========================================================================== */
+
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+  --dur-slow: 420ms;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.015); }
+}
+
+@keyframes mascotBlink {
+  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+  46%, 94% { transform: scaleY(0.12); }
+}
+
+@keyframes thoughtFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes orbitRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitCounter {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes statusShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.anim-mascot-float { animation: mascotFloat 3.6s ease-in-out infinite; }
+.anim-eye-blink { transform-origin: center; animation: mascotBlink 5.2s ease-in-out infinite; }
+.anim-thought { animation: thoughtFloat 2.8s ease-in-out infinite; }
+.anim-orbit-ring { animation: orbitRing 28s linear infinite; }
+.anim-orbit-counter { animation: orbitCounter 28s linear infinite; }
+
+.status-shimmer {
+  background: linear-gradient(90deg, #6e6e73 0%, #111111 45%, #6e6e73 90%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: statusShimmer 1.8s linear infinite;
+}
+
+.skeleton-circle {
+  background: linear-gradient(90deg, #ececf0 25%, #f6f6f9 50%, #ececf0 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.1s ease-in-out infinite;
+}
+
+.typing-dot {
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+
+html, body {
+  background-color: var(--color-bg-canvas);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}

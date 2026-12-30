@@ -1,0 +1,93 @@
+{
+  "screens": [
+    {
+      "id": "dot_chat",
+      "title": "ChatGPT Dot Workspace (Jarvis)",
+      "timestamps": [
+        "04:00",
+        "04:20",
+        "08:40-09:40",
+        "11:40-13:15",
+        "15:25"
+      ],
+      "components": [
+        "LeftCollapsedIconRail (52px)",
+        "FloatingTopBlurHeader (3D Avatar + Jarvis ⌄ + Live Status Shimmer + Call/Drawer Actions)",
+        "MessageStream (Centered Timestamp + Multi-Bubble Dot Bursts + User Blue Bubbles + Reply Counter + Reply-Quote Micro-Header)",
+        "HITLApprovalCard (Summary + Stacked Buttons: Start with Brody / Start with Ava / Hold off + Locked Post-Click State)",
+        "TypingIndicatorPill (3 bouncing dots)",
+        "FloatingPillComposer (+ / Send a message / Mic / Blue Send-Voice Circle)",
+        "RightProfileDrawer (320px slide-over, Sliding Segmented Tabs: Activity | Customize, Integrations, Config, Contact Info)",
+        "CharacterPickerModal (416px, Top Preview + Name + Default 5-col + Skeleton-Loaded Custom 5-col + Black Save Pill)"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "title": "3-Step Onboarding Flow",
+      "timestamps": [
+        "03:00",
+        "03:20",
+        "03:40"
+      ],
+      "components": [
+        "Step1_MeetYourDot (Floating Thought Bubble + 3D Cloud Mascot + Black Continue Pill + Legal Link)",
+        "Step2_ConnectGoogleApps (Mascot + Orbiting App Badges + 4-Row Card w/ Spring Toggles & Drive Connected)",
+        "Step3_ChooseEnvironment (Animated 9:00 Cloud Browser Preview + Selectable Cloud/Local Rows + Open App Pill)"
+      ]
+    },
+    {
+      "id": "guardrails",
+      "title": "Settings -> Personalization -> Custom Instructions",
+      "timestamps": [
+        "07:30",
+        "07:46"
+      ],
+      "components": [
+        "SettingsNavigationSidebar (Account / App / Data & Privacy / Integrations)",
+        "TopActionBar (<- Back / Cancel / Save Black Pill)",
+        "PlainEnglishGuardrailsTextarea (4 Jarvis rules + Helper Note)"
+      ]
+    },
+    {
+      "id": "plugins_mcp",
+      "title": "Plugins Directory + Custom MCP Server + OAuth Consent",
+      "timestamps": [
+        "05:00",
+        "06:23-06:40"
+      ],
+      "components": [
+        "PluginsHeader (Plugins | Skills Tabs + Search + Add ⌄ Black Dropdown)",
+        "Categorized2ColPluginGrid (Popular, New & Noteworthy, Small Business, Personal)",
+        "AddCustomMCPServerModal (Name + Server URL + Create as Plugin)",
+        "DarkOAuthConsentModal (Allow ChatGPT to use your Digital Maker AI account?)"
+      ]
+    },
+    {
+      "id": "chat_work_home",
+      "title": "ChatGPT Chat | Work Mode Home",
+      "timestamps": [
+        "06:56"
+      ],
+      "components": [
+        "TopSegmentedPill (Chat | Work)",
+        "WorkPromptComposer (GPT-5.3 Astra High + Choose project / Files / Plugins / Open desktop app)",
+        "SeeWhatWorkCanDoCards (3 Try Cards)"
+      ]
+    },
+    {
+      "id": "digitalmaker_companion",
+      "title": "DigitalMaker AI Companion Dark SaaS",
+      "timestamps": [
+        "05:50",
+        "10:25-11:05",
+        "14:35",
+        "16:15-17:05"
+      ],
+      "components": [
+        "DarkSidebarNav (11 tools + User Plan Badge)",
+        "TrendFinderOutliers (Search + Faceless Only Toggle + 4-Col Breakout Grid with 2,377x Badges)",
+        "Autopilot4StepWizard (Topics -> Schedule -> Video -> Posting + Live Right SUMMARY Card + 5/700 Minutes Meter)"
+      ]
+    }
+  ]
+}

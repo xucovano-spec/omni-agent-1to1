@@ -1,0 +1,101 @@
+/* ==========================================================================
+   ChatGPT Dots — 1:1 Motion & Micro-Interaction Library (animations.css)
+   Spring curves tuned to match OpenAI / Apple iOS-macOS fluid motion
+   ========================================================================== */
+
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+  --dur-slow: 420ms;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.015); }
+}
+
+@keyframes mascotBlink {
+  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+  46%, 94% { transform: scaleY(0.12); }
+}
+
+@keyframes thoughtFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes orbitGentle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes msgEnterDot {
+  0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes msgEnterUser {
+  0% { opacity: 0; transform: translateY(10px) translateX(8px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes statusShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes modalPopIn {
+  0% { opacity: 0; transform: scale(0.93) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes backdropFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes cursorDrift {
+  0%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(18px, -12px); }
+  70% { transform: translate(-10px, 8px); }
+}
+
+@keyframes toastSlideUp {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.anim-mascot-float { animation: mascotFloat 3.6s ease-in-out infinite; }
+.anim-eye-blink { transform-origin: center; animation: mascotBlink 5.2s ease-in-out infinite; }
+.anim-thought { animation: thoughtFloat 2.8s ease-in-out infinite; }
+.anim-orbit { animation: orbitGentle 3.2s ease-in-out infinite; }
+.anim-msg-dot { animation: msgEnterDot 340ms var(--ease-spring) both; }
+.anim-msg-user { animation: msgEnterUser 320ms var(--ease-spring) both; }
+
+.status-shimmer {
+  background: linear-gradient(90deg, #8e8e93 0%, #0d0d0d 45%, #8e8e93 90%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: statusShimmer 2.1s linear infinite;
+}
+
+.skeleton-circle {
+  background: linear-gradient(90deg, #ececf0 25%, #f6f6f9 50%, #ececf0 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.1s ease-in-out infinite;
+}

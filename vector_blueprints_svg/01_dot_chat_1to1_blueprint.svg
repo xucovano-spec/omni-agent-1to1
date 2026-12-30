@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif">
+  <rect width="1200" height="720" fill="#F3F4F6"/>
+  <rect x="20" y="20" width="1160" height="680" rx="18" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="2"/>
+  <rect x="20" y="20" width="52" height="680" rx="18" fill="#FAFAFA" stroke="#ECECEF"/>
+  <circle cx="46" cy="176" r="15" fill="#E8F1FF"/>
+  <text x="46" y="181" text-anchor="middle" font-size="14" fill="#168BFF" font-weight="700">✦</text>
+  <circle cx="466" cy="54" r="18" fill="#2563EB"/>
+  <text x="466" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0D0D0D">Jarvis ⌄ · Reviewing breakout video candidates (Shimmer)</text>
+  <rect x="128" y="132" width="380" height="58" rx="18" fill="#F2F2F7"/>
+  <text x="146" y="158" font-size="12.5" font-weight="600" fill="#0D0D0D">Dot Bubble (#F2F2F7 · 18px · Spring 340ms)</text>
+  <text x="146" y="176" font-size="11" fill="#6E6E73">Rich Markdown + clickable links + citation chips</text>
+  <rect x="460" y="208" width="340" height="54" rx="18" fill="#168BFF"/>
+  <text x="478" y="233" font-size="12.5" font-weight="600" fill="#FFFFFF">User Goal Bubble (#168BFF · right-aligned)</text>
+  <text x="478" y="250" font-size="11" fill="#DBEAFE">"3 replies" thread counter below</text>
+  <rect x="128" y="290" width="376" height="202" rx="18" fill="#F2F2F7"/>
+  <text x="146" y="316" font-size="12.5" font-weight="700" fill="#0D0D0D">HITL Guardrail Approval Card</text>
+  <rect x="144" y="334" width="344" height="142" rx="13" fill="#FFFFFF" stroke="#E5E5EA"/>
+  <rect x="145" y="335" width="342" height="46" rx="12" fill="#EFF6FF"/>
+  <text x="162" y="363" font-size="12.5" font-weight="600" fill="#1D4ED8">Start with Brody ✓</text>
+  <line x1="144" y1="382" x2="488" y2="382" stroke="#ECECEF"/>
+  <text x="162" y="410" font-size="12.5" fill="#9CA3AF">Start with Ava (disabled)</text>
+  <line x1="144" y1="429" x2="488" y2="429" stroke="#ECECEF"/>
+  <text x="162" y="457" font-size="12.5" fill="#9CA3AF">Hold off (disabled)</text>
+  <rect x="128" y="618" width="672" height="50" rx="25" fill="#FFFFFF" stroke="#DCDCE0"/>
+  <text x="164" y="648" font-size="13" fill="#8E8E93">+   Send a message</text>
+  <circle cx="774" cy="643" r="16" fill="#168BFF"/>
+  <line x1="860" y1="20" x2="860" y2="700" stroke="#ECECEF" stroke-width="1.5"/>
+  <circle cx="1020" cy="84" r="30" fill="#2563EB"/>
+  <text x="1020" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#0D0D0D">Jarvis · 320px Slide Drawer</text>
+  <rect x="884" y="152" width="272" height="32" rx="10" fill="#F2F2F7"/>
+  <rect x="1020" y="155" width="133" height="26" rx="8" fill="#FFFFFF"/>
+  <text x="950" y="173" text-anchor="middle" font-size="12" fill="#6E6E73">Activity</text>
+  <text x="1086" y="173" text-anchor="middle" font-size="12" font-weight="600" fill="#0D0D0D">Customize</text>
+</svg>
