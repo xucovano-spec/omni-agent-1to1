@@ -29,6 +29,7 @@ interface DotsStoreState {
   activeRouterLabel: string;
   voiceActive: boolean;
   browserTakeControl: boolean;
+  autoRotateModels: boolean;
   dot: DotProfile;
   messages: ChatMessage[];
   activities: ScheduledActivity[];
@@ -53,6 +54,8 @@ interface DotsStoreState {
   setActiveRouterLabel: (label: string) => void;
   setVoiceActive: (active: boolean) => void;
   setBrowserTakeControl: (take: boolean) => void;
+  setAutoRotateModels: (enabled: boolean) => void;
+  setMessages: (messages: ChatMessage[]) => void;
   showToast: (msg: string) => void;
   setDot: (dot: Partial<DotProfile>) => void;
   hydrateBootstrap: (payload: {
@@ -111,6 +114,7 @@ export const useDotsStore = create<DotsStoreState>((set) => ({
   activeRouterLabel: "OpenRouter Free",
   voiceActive: false,
   browserTakeControl: false,
+  autoRotateModels: true,
   dot: DEFAULT_DOT,
   messages: [],
   activities: [],
@@ -136,6 +140,8 @@ export const useDotsStore = create<DotsStoreState>((set) => ({
   setActiveRouterLabel: (activeRouterLabel) => set({ activeRouterLabel }),
   setVoiceActive: (voiceActive) => set({ voiceActive }),
   setBrowserTakeControl: (browserTakeControl) => set({ browserTakeControl }),
+  setAutoRotateModels: (autoRotateModels) => set({ autoRotateModels }),
+  setMessages: (messages) => set({ messages }),
   showToast: (toastMessage) => {
     if (toastTimer) clearTimeout(toastTimer);
     set({ toastMessage });

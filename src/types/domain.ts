@@ -78,6 +78,15 @@ export interface MorningBriefCardData {
   metrics: Array<{ label: string; value: string }>;
 }
 
+export interface AgentStepTrace {
+  id: string;
+  tool: string;
+  status: "done" | "paused_hitl" | "error";
+  summary: string;
+  argsPreview?: string;
+  durationMs?: number;
+}
+
 export interface ChatMessage {
   id: string;
   dotId: string;
@@ -89,6 +98,7 @@ export interface ChatMessage {
   hitlCard?: HitlCardData;
   morningBrief?: MorningBriefCardData;
   inChatForm?: InChatFormData;
+  agentSteps?: AgentStepTrace[];
   providerUsed?: string;
   modelUsed?: string;
   latencyMs?: number;
@@ -142,6 +152,7 @@ export interface RouterProviderUI {
   enabled: boolean;
   isLocal: boolean;
   priority: number;
+  keyHint?: string | null;
   models: Record<RouterRole, string>;
   lastLatencyMs?: number | null;
   lastStatus?: "healthy" | "degraded" | "offline" | "unconfigured";

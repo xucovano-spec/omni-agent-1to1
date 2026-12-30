@@ -217,6 +217,16 @@ function ensureSchema(db: SqliteCompat): void {
       status TEXT NOT NULL DEFAULT 'PENDING',
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS router_settings (
+      id TEXT PRIMARY KEY,
+      enabled INTEGER,
+      priority INTEGER,
+      base_url TEXT,
+      api_key_enc TEXT,
+      models_json TEXT,
+      updated_at TEXT NOT NULL
+    );
   `);
 }
 
@@ -566,6 +576,7 @@ export function listMessagesWithHitl(dotId = "dot-primary"): ChatMessage[] {
       replyCount: typeof parts.replyCount === "number" ? parts.replyCount : undefined,
       morningBrief: parts.morningBrief as ChatMessage["morningBrief"],
       inChatForm: parts.inChatForm as ChatMessage["inChatForm"],
+      agentSteps: parts.agentSteps as ChatMessage["agentSteps"],
       providerUsed: typeof parts.providerUsed === "string" ? parts.providerUsed : undefined,
       modelUsed: typeof parts.modelUsed === "string" ? parts.modelUsed : undefined,
       latencyMs: typeof parts.latencyMs === "number" ? parts.latencyMs : undefined,
@@ -658,3 +669,155 @@ export function listMcpServers(dotId = "dot-primary"): McpServerRecord[] {
     connected: Boolean(r.connected),
   }));
 }
+
+export interface StoredRouterSetting {
+  id: string;
+  enabled: boolean | null;
+  priority: number | null;
+  baseUrl: string | null;
+  apiKeyEnc: string | null;
+  models: Record<string, string> | null;
+}
+
+export function listStoredRouterSettings(): StoredRouterSetting[] {
+  const db = getDb();
+  const rows = db.prepare("SELECT * FROM router_settings").all() as Array<Record<string, unknown>>;
+  return rows.map((r) => ({
+    id: String(r.id),
+    enabled: r.enabled === null || r.enabled === undefined ? null : Boolean(r.enabled),
+    priority: r.priority === null || r.priority === undefined ? null : Number(r.priority),
+    baseUrl: r.base_url ? String(r.base_url) : null,
+    apiKeyEnc: r.api_key_enc ? String(r.api_key_enc) : null,
+    models: r.models_json ? (JSON.parse(String(r.models_json)) as Record<string, string>) : null,
+  }));
+}
+
+export function upsertRouterSetting(input: {
+  id: string;
+  enabled?: boolean;
+  priority?: number;
+  baseUrl?: string;
+  apiKeyEnc?: string | null;
+  models?: Record<string, string>;
+}): void {
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT * FROM router_settings WHERE id = ?")
+    .get(input.id) as Record<string, unknown> | undefined;
+
+  const enabled =
+    input.enabled !== undefined
+      ? input.enabled
+        ? 1
+        : 0
+      : existing && existing.enabled !== null
+      ? Number(existing.enabled)
+      : null;
+  const priority =
+    input.priority !== undefined
+      ? input.priority
+      : existing && existing.priority !== null
+      ? Number(existing.priority)
+      : null;
+  const baseUrl =
+    input.baseUrl !== undefined
+      ? input.baseUrl
+      : existing && existing.base_url
+      ? String(existing.base_url)
+      : null;
+  const apiKeyEnc =
+    input.apiKeyEnc !== undefined
+      ? input.apiKeyEnc
+      : existing && existing.api_key_enc
+      ? String(existing.api_key_enc)
+      : null;
+  const mergedModels = input.models
+    ? {
+        ...(existing?.models_json
+          ? (JSON.parse(String(existing.models_json)) as Record<string, string>)
+          : {}),
+        ...input.models,
+      }
+    : existing?.models_json
+    ? (JSON.parse(String(existing.models_json)) as Record<string, string>)
+    : null;
+
+  db.prepare(
+    `INSERT INTO router_settings (id, enabled, priority, base_url, api_key_enc, models_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       enabled = excluded.enabled,
+       priority = excluded.priority,
+       base_url = excluded.base_url,
+       api_key_enc = excluded.api_key_enc,
+       models_json = excluded.models_json,
+       updated_at = excluded.updated_at`
+  ).run(
+    input.id,
+    enabled,
+    priority,
+    baseUrl,
+    apiKeyEnc,
+    mergedModels ? JSON.stringify(mergedModels) : null,
+    new Date().toISOString()
+  );
+}
+
+export function saveDotMemory(content: string, dotId = "dot-primary", kind = "FACT"): { id: string; content: string } {
+  const db = getDb();
+  const id = `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  db.prepare(
+    `INSERT INTO dot_memories (id, dot_id, owner_id, scope, kind, content, source_type, confidence, pinned, created_at)
+     VALUES (?, ?, 'owner-local', 'DOT_PRIVATE', ?, ?, 'CHAT', 0.95, 0, ?)`
+  ).run(id, dotId, kind, content, new Date().toISOString());
+  return { id, content };
+}
+
+export function searchDotMemories(query: string, dotId = "dot-primary"): Array<{ id: string; content: string; createdAt: string }> {
+  const db = getDb();
+  const q = `%${query.trim().toLowerCase()}%`;
+  const rows = db
+    .prepare(
+      `SELECT id, content, created_at FROM dot_memories
+       WHERE dot_id = ? AND (LOWER(content) LIKE ? OR ? = '%%')
+       ORDER BY created_at DESC LIMIT 10`
+    )
+    .all(dotId, q, q) as Array<Record<string, unknown>>;
+  return rows.map((r) => ({
+    id: String(r.id),
+    content: String(r.content),
+    createdAt: String(r.created_at),
+  }));
+}
+
+export function createScheduledActivity(input: {
+  dotId?: string;
+  title: string;
+  prompt: string;
+  cronExpr?: string;
+  kind?: ScheduledActivity["kind"];
+}): ScheduledActivity {
+  const db = getDb();
+  const dotId = input.dotId ?? "dot-primary";
+  const id = `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const kind = input.kind ?? "FOLLOW_UP";
+  const cronExpr = input.cronExpr ?? "0 9 * * *";
+  db.prepare(
+    `INSERT INTO scheduled_activities (id, dot_id, kind, title, prompt, cron_expr, timezone, status, progress_label, result_summary)
+     VALUES (?, ?, ?, ?, ?, ?, 'UTC', 'ACTIVE', 'Scheduled by Agent', ?)`
+  ).run(id, dotId, kind, input.title, input.prompt, cronExpr, `Created: ${input.title}`);
+  return {
+    id,
+    dotId,
+    kind,
+    title: input.title,
+    prompt: input.prompt,
+    cronExpr,
+    status: "ACTIVE",
+    progressLabel: "Scheduled by Agent",
+    resultSummary: `Created: ${input.title}`,
+    nextRunAt: null,
+    lastRunAt: null,
+  };
+}
+

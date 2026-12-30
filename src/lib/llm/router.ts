@@ -1,3 +1,5 @@
+import { listStoredRouterSettings, upsertRouterSetting } from "@/db";
+import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import type { RouterProviderUI, RouterRole } from "@/types/domain";
 
 export interface RouterProviderConfig {
@@ -12,13 +14,27 @@ export interface RouterProviderConfig {
   priority: number;
 }
 
+export interface ToolMessagePayload {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string | null;
+  tool_call_id?: string;
+  tool_calls?: Array<{
+    id: string;
+    type: "function";
+    function: { name: string; arguments: string };
+  }>;
+}
+
 export interface ChatCompletionRequest {
   role: RouterRole;
-  messages: Array<{ role: "system" | "user" | "assistant" | "tool"; content: string }>;
+  messages: ToolMessagePayload[];
   tools?: unknown[];
+  tool_choice?: "auto" | "none";
   temperature?: number;
   maxTokens?: number;
   stream?: boolean;
+  preferredProviderId?: string;
+  preferredModel?: string;
 }
 
 export interface RouterCallResult {
@@ -50,12 +66,58 @@ const DEFAULT_PRIORITY = [
 ];
 
 const RETRYABLE_STATUSES = new Set([402, 408, 429, 500, 502, 503, 504]);
-
 const telemetryMap = new Map<string, RouterTelemetry>();
-const customOverrideMap = new Map<
+
+function maskApiKey(key?: string): string | null {
+  if (!key || key === "ollama" || key === "lm-studio") return null;
+  if (key.length <= 8) return "••••" + key.slice(-2);
+  return `${key.slice(0, 5)}••••${key.slice(-4)}`;
+}
+
+function loadDbOverrides(): Map<
   string,
-  Partial<Pick<RouterProviderConfig, "enabled" | "priority" | "baseUrl" | "models" | "apiKey">>
->();
+  {
+    enabled?: boolean;
+    priority?: number;
+    baseUrl?: string;
+    apiKey?: string;
+    models?: Record<string, string>;
+  }
+> {
+  const map = new Map<
+    string,
+    {
+      enabled?: boolean;
+      priority?: number;
+      baseUrl?: string;
+      apiKey?: string;
+      models?: Record<string, string>;
+    }
+  >();
+  try {
+    const rows = listStoredRouterSettings();
+    for (const row of rows) {
+      let apiKey: string | undefined;
+      if (row.apiKeyEnc) {
+        try {
+          apiKey = decryptSecret(row.apiKeyEnc);
+        } catch {
+          apiKey = undefined;
+        }
+      }
+      map.set(row.id, {
+        ...(row.enabled !== null ? { enabled: row.enabled } : {}),
+        ...(row.priority !== null ? { priority: row.priority } : {}),
+        ...(row.baseUrl ? { baseUrl: row.baseUrl } : {}),
+        ...(apiKey !== undefined ? { apiKey } : {}),
+        ...(row.models ? { models: row.models } : {}),
+      });
+    }
+  } catch {
+    // Allow standalone script tests without initialized DB table if needed
+  }
+  return map;
+}
 
 export function buildAllProvidersFromEnv(env: NodeJS.ProcessEnv = process.env): RouterProviderConfig[] {
   const priorityList = (env.LLM_ROUTER_PRIORITY || DEFAULT_PRIORITY.join(","))
@@ -70,7 +132,7 @@ export function buildAllProvidersFromEnv(env: NodeJS.ProcessEnv = process.env): 
   const base: Record<string, Omit<RouterProviderConfig, "priority">> = {
     openrouter: {
       id: "openrouter",
-      label: "OpenRouter (Free & Low-Cost)",
+      label: "OpenRouter (Free & Multimodal)",
       baseUrl: env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1",
       apiKey: env.OPENROUTER_API_KEY,
       enabled: Boolean(env.OPENROUTER_API_KEY),
@@ -80,52 +142,52 @@ export function buildAllProvidersFromEnv(env: NodeJS.ProcessEnv = process.env): 
       },
       models: {
         chat: env.OPENROUTER_MODEL_CHAT || "openrouter/free",
-        reasoning: env.OPENROUTER_MODEL_REASONING || "deepseek/deepseek-r1:free",
-        fast: env.OPENROUTER_MODEL_FAST || "meta-llama/llama-3.3-70b-instruct:free",
-        guardrail: env.OPENROUTER_MODEL_FAST || "meta-llama/llama-3.3-70b-instruct:free",
+        reasoning: env.OPENROUTER_MODEL_REASONING || "z-ai/glm-5.3:free",
+        fast: env.OPENROUTER_MODEL_FAST || "nvidia/nemotron-3.5-lightning:free",
+        guardrail: env.OPENROUTER_MODEL_FAST || "nvidia/nemotron-3.5-lightning:free",
         dreamer: env.OPENROUTER_MODEL_CHAT || "openrouter/free",
       },
     },
     gemini: {
       id: "gemini",
-      label: "Google AI Studio (Gemini Free)",
+      label: "Google AI Studio (Gemini 4 / 3.8)",
       baseUrl: env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai/",
       apiKey: env.GEMINI_API_KEY,
       enabled: Boolean(env.GEMINI_API_KEY),
       models: {
-        chat: env.GEMINI_MODEL_CHAT || "gemini-2.5-flash",
-        reasoning: env.GEMINI_MODEL_CHAT || "gemini-2.5-flash",
-        fast: "gemini-2.5-flash-lite",
-        guardrail: "gemini-2.5-flash-lite",
-        dreamer: env.GEMINI_MODEL_CHAT || "gemini-2.5-flash",
+        chat: env.GEMINI_MODEL_CHAT || "gemini-3.8-flash",
+        reasoning: env.GEMINI_MODEL_REASONING || "gemini-helium",
+        fast: env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite",
+        guardrail: "gemini-3.1-flash-lite",
+        dreamer: "gemini-4-hydrogen",
       },
     },
     groq: {
       id: "groq",
-      label: "Groq Free Tier",
+      label: "Groq (GPT OSS & Audio/Safety)",
       baseUrl: env.GROQ_BASE_URL || "https://api.groq.com/openai/v1",
       apiKey: env.GROQ_API_KEY,
       enabled: Boolean(env.GROQ_API_KEY),
       models: {
-        chat: env.GROQ_MODEL_CHAT || "llama-3.3-70b-versatile",
-        reasoning: env.GROQ_MODEL_CHAT || "llama-3.3-70b-versatile",
-        fast: env.GROQ_MODEL_FAST || "llama-3.1-8b-instant",
-        guardrail: env.GROQ_MODEL_FAST || "llama-3.1-8b-instant",
-        dreamer: env.GROQ_MODEL_CHAT || "llama-3.3-70b-versatile",
+        chat: env.GROQ_MODEL_CHAT || "openai/gpt-oss-120b",
+        reasoning: "openai/gpt-oss-120b",
+        fast: env.GROQ_MODEL_FAST || "openai/gpt-oss-20b",
+        guardrail: "openai/gpt-oss-safeguard-20b",
+        dreamer: "qwen/qwen3.8-27b",
       },
     },
     cerebras: {
       id: "cerebras",
-      label: "Cerebras Free Tier",
+      label: "Cerebras (Ultra-Fast Trial $5)",
       baseUrl: env.CEREBRAS_BASE_URL || "https://api.cerebras.ai/v1",
       apiKey: env.CEREBRAS_API_KEY,
       enabled: Boolean(env.CEREBRAS_API_KEY),
       models: {
-        chat: env.CEREBRAS_MODEL_CHAT || "llama-3.3-70b",
-        reasoning: env.CEREBRAS_MODEL_CHAT || "llama-3.3-70b",
-        fast: "llama3.1-8b",
-        guardrail: "llama3.1-8b",
-        dreamer: env.CEREBRAS_MODEL_CHAT || "llama-3.3-70b",
+        chat: env.CEREBRAS_MODEL_CHAT || "qwen-3.8-27b",
+        reasoning: "gpt-oss-120b",
+        fast: "qwen-3.8-27b",
+        guardrail: "qwen-3.8-27b",
+        dreamer: "inkling-2-small",
       },
     },
     mistral: {
@@ -202,19 +264,23 @@ export function buildAllProvidersFromEnv(env: NodeJS.ProcessEnv = process.env): 
     },
   };
 
+  const dbOverrides = loadDbOverrides();
   const merged: RouterProviderConfig[] = [];
   for (let idx = 0; idx < priorityList.length; idx++) {
     const id = priorityList[idx];
     if (!id) continue;
     const def = base[id];
     if (!def) continue;
-    const ov = customOverrideMap.get(id);
+    const ov = dbOverrides.get(id);
+    const resolvedKey = ov?.apiKey !== undefined ? ov.apiKey : def.apiKey;
+    const resolvedEnabled =
+      ov?.enabled !== undefined ? ov.enabled : Boolean(def.isLocal ? def.enabled : resolvedKey);
     merged.push({
       ...def,
       priority: ov?.priority ?? idx + 1,
-      enabled: ov?.enabled ?? def.enabled,
+      enabled: resolvedEnabled,
       baseUrl: ov?.baseUrl ?? def.baseUrl,
-      apiKey: ov?.apiKey !== undefined ? ov.apiKey : def.apiKey,
+      apiKey: resolvedKey,
       models: ov?.models ? { ...def.models, ...ov.models } : def.models,
     });
   }
@@ -230,8 +296,16 @@ export function updateRouterOverride(
   id: string,
   patch: Partial<Pick<RouterProviderConfig, "enabled" | "priority" | "baseUrl" | "models" | "apiKey">>
 ): void {
-  const prev = customOverrideMap.get(id) ?? {};
-  customOverrideMap.set(id, { ...prev, ...patch });
+  upsertRouterSetting({
+    id,
+    enabled: patch.enabled,
+    priority: patch.priority,
+    baseUrl: patch.baseUrl,
+    ...(patch.apiKey !== undefined
+      ? { apiKeyEnc: patch.apiKey.trim() ? encryptSecret(patch.apiKey.trim()) : null }
+      : {}),
+    ...(patch.models ? { models: patch.models } : {}),
+  });
 }
 
 export function recordRouterTelemetry(id: string, data: Omit<RouterTelemetry, "updatedAt">): void {
@@ -250,6 +324,7 @@ export function getRoutersForUI(env: NodeJS.ProcessEnv = process.env): RouterPro
       enabled: p.enabled,
       isLocal: Boolean(p.isLocal),
       priority: p.priority,
+      keyHint: maskApiKey(p.apiKey),
       models: p.models,
       lastLatencyMs: t?.lastLatencyMs ?? null,
       lastStatus: t?.lastStatus ?? (configured ? "healthy" : "unconfigured"),
@@ -259,25 +334,36 @@ export function getRoutersForUI(env: NodeJS.ProcessEnv = process.env): RouterPro
 }
 
 /**
- * Calls the highest-priority healthy router and automatically fails over on 402/408/429/5xx/timeout.
+ * Calls the highest-priority healthy router (or preferredProviderId first) and automatically
+ * fails over on HTTP 402/408/429/5xx/timeout/404.
  */
 export async function callWithFreeRouterFailover(
   req: ChatCompletionRequest,
   providers: RouterProviderConfig[] = buildProvidersFromEnv(),
-  timeoutMs = 25000,
+  timeoutMs = 28000,
   fetchImpl: typeof fetch = fetch
 ): Promise<RouterCallResult> {
   if (!providers.length) {
     throw new Error(
-      "No LLM routers configured. Set OPENROUTER_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, or OLLAMA_BASE_URL."
+      "No LLM routers configured. Add an API key in Free Routers Studio (OpenRouter, Gemini, Groq, Cerebras) or configure OLLAMA_BASE_URL."
     );
   }
+
+  const ordered = req.preferredProviderId
+    ? [
+        ...providers.filter((p) => p.id === req.preferredProviderId),
+        ...providers.filter((p) => p.id !== req.preferredProviderId),
+      ]
+    : providers;
 
   const errors: string[] = [];
   const failoverTrail: Array<{ providerId: string; status: string; error?: string }> = [];
 
-  for (const provider of providers) {
-    const model = provider.models[req.role] || provider.models.chat;
+  for (const provider of ordered) {
+    const model =
+      req.preferredProviderId === provider.id && req.preferredModel
+        ? req.preferredModel
+        : provider.models[req.role] || provider.models.chat;
     const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
     const started = Date.now();
     const controller = new AbortController();
@@ -295,7 +381,7 @@ export async function callWithFreeRouterFailover(
         body: JSON.stringify({
           model,
           messages: req.messages,
-          ...(req.tools ? { tools: req.tools } : {}),
+          ...(req.tools && req.tools.length > 0 ? { tools: req.tools, tool_choice: req.tool_choice ?? "auto" } : {}),
           temperature: req.temperature ?? 0.3,
           ...(req.maxTokens ? { max_tokens: req.maxTokens } : {}),
           stream: Boolean(req.stream),
