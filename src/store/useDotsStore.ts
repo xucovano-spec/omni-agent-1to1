@@ -67,6 +67,8 @@ interface DotsStoreState {
     routers: RouterProviderUI[];
   }) => void;
   appendMessage: (msg: ChatMessage) => void;
+  replaceMessage: (tempId: string, msg: ChatMessage) => void;
+  removeMessage: (id: string) => void;
   updateHitlCard: (
     approvalId: string,
     decision: "APPROVED" | "MODIFIED" | "DENIED" | "EXPIRED",
@@ -168,6 +170,28 @@ export const useDotsStore = create<DotsStoreState>((set) => ({
       }
       return { messages: [...s.messages, msg] };
     }),
+  replaceMessage: (tempId, msg) =>
+    set((s) => {
+      const hasRealAlready = s.messages.some((m) => m.id === msg.id);
+      if (hasRealAlready) {
+        return {
+          messages: s.messages
+            .filter((m) => m.id !== tempId)
+            .map((m) => (m.id === msg.id ? msg : m)),
+        };
+      }
+      const hasTemp = s.messages.some((m) => m.id === tempId);
+      if (hasTemp) {
+        return {
+          messages: s.messages.map((m) => (m.id === tempId ? msg : m)),
+        };
+      }
+      return { messages: [...s.messages, msg] };
+    }),
+  removeMessage: (id) =>
+    set((s) => ({
+      messages: s.messages.filter((m) => m.id !== id),
+    })),
   updateHitlCard: (approvalId, decision, selectedOptionId, decidedAt) =>
     set((s) => ({
       messages: s.messages.map((m) =>

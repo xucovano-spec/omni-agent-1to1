@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { getDb, getNextMessageSeq } from "../src/db/index";
+import { sanitizeAgentText } from "../src/lib/agent/format";
 import { runDreamerCheckpoint } from "../src/lib/dreamer/worker";
 import {
   createPendingHitlApproval,
@@ -109,6 +110,16 @@ async function main() {
   assert.equal(dream.readOnlyEnforced, true);
   assert.ok(dream.checkpointPath.startsWith("/agent_notes/dreamer_runs/heartbeat/"));
   console.log(`PASS DRM-01: Dreamer wrote read-only checkpoint ${dream.checkpointPath}`);
+
+  // 6. FMT-01: Zero-asterisk formatter with • bullets
+  const formatted = sanitizeAgentText(
+    "1. **Email** – Send invoice to Sam\n* Check `attachment`\n- Confirm address"
+  );
+  assert.ok(!formatted.includes("*"), `Asterisk leaked: ${formatted}`);
+  assert.ok(!formatted.includes("`"), `Backtick leaked: ${formatted}`);
+  assert.ok(formatted.includes("• Check attachment"), `Expected • bullet: ${formatted}`);
+  assert.ok(formatted.includes("• Confirm address"), `Expected • bullet: ${formatted}`);
+  console.log("PASS FMT-01: Zero-asterisk & • bullet sanitizer verified");
 
   // Cleanup QA message/approval rows so DB stays spotless
   db.prepare("DELETE FROM hitl_approvals WHERE id = ?").run(approval.id);

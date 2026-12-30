@@ -4,9 +4,9 @@
 @theme static {
   /* Core Surfaces */
   --color-bg-canvas: #ffffff;
-  --color-bg-rail: #f7f7fa;
-  --color-bg-subtle: #f5f5f7;
-  --color-bg-dot-bubble: #f2f2f7;
+  --color-bg-rail: #f7f8fc;
+  --color-bg-subtle: #f4f5f9;
+  --color-bg-dot-bubble: #f2f3f7;
   --color-bg-drawer: #ffffff;
   --color-bg-dark-modal: #0d0d10;
   --color-bg-dark-elevated: #18181d;
@@ -57,16 +57,12 @@
   --radius-pill: 9999px;
 
   /* Shadows */
-  --shadow-composer: 0 2px 6px rgba(0, 0, 0, 0.04), 0 14px 36px rgba(15, 23, 42, 0.1);
-  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-composer: 0 2px 6px rgba(15, 23, 42, 0.04), 0 16px 40px rgba(15, 23, 42, 0.11);
+  --shadow-modal: 0 20px 56px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
   --shadow-modal-dark: 0 24px 68px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);
   --shadow-toggle-thumb: 0 1px 3px rgba(0, 0, 0, 0.18), 0 3px 8px rgba(0, 0, 0, 0.08);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.045);
 }
-
-/* ==========================================================================
-   1:1 Motion & Micro-Interaction Library
-   ========================================================================== */
 
 :root {
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -79,7 +75,7 @@
 
 @keyframes mascotFloat {
   0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-5px) scale(1.02); }
+  50% { transform: translateY(-5px) scale(1.022); }
 }
 
 @keyframes mascotBlink {
@@ -103,7 +99,7 @@
 }
 
 @keyframes typingBounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
   30% { transform: translateY(-4px); opacity: 1; }
 }
 
@@ -118,8 +114,13 @@
 }
 
 @keyframes auraPulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.08); }
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.9; transform: translateX(-50%) scale(1.08); }
+}
+
+@keyframes liveDotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.45); }
+  70% { box-shadow: 0 0 0 6px rgba(52, 199, 89, 0); }
 }
 
 .anim-mascot-float { animation: mascotFloat 3.6s ease-in-out infinite; }
@@ -127,10 +128,11 @@
 .anim-thought { animation: thoughtFloat 2.8s ease-in-out infinite; }
 .anim-orbit-ring { animation: orbitRing 28s linear infinite; }
 .anim-orbit-counter { animation: orbitCounter 28s linear infinite; }
-.anim-aura { animation: auraPulse 5.4s ease-in-out infinite; }
+.anim-aura { animation: auraPulse 5.8s ease-in-out infinite; }
+.anim-live-dot { animation: liveDotPulse 2.2s ease-out infinite; }
 
 .status-shimmer {
-  background: linear-gradient(90deg, #6e6e73 0%, #0d0d0d 45%, #168bff 55%, #6e6e73 95%);
+  background: linear-gradient(90deg, #6e6e73 0%, #0d0d0d 38%, #168bff 54%, #6e6e73 95%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -145,28 +147,46 @@
 }
 
 .typing-dot {
-  animation: typingBounce 1.2s ease-in-out infinite;
+  animation: typingBounce 1.15s ease-in-out infinite;
 }
 
 .glass-surface {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
 }
 
 .omni-card {
-  background: #ffffff;
-  border: 1px solid rgba(229, 229, 234, 0.9);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(226, 229, 236, 0.9);
   box-shadow: var(--shadow-card);
-  transition: box-shadow 200ms var(--ease-spring), border-color 200ms var(--ease-spring), transform 200ms var(--ease-spring);
+  transition: box-shadow 220ms var(--ease-spring), border-color 220ms var(--ease-spring), transform 220ms var(--ease-spring);
 }
 
 .omni-card:hover {
-  border-color: #d1d1d6;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 12px 28px rgba(15, 23, 42, 0.07);
+  border-color: rgba(200, 206, 218, 0.95);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 14px 32px rgba(15, 23, 42, 0.075);
 }
 
-/* Crisp thin scrollbars */
+.user-bubble-surface {
+  background: linear-gradient(135deg, #2799ff 0%, #0f7bf2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(22, 139, 255, 0.24);
+}
+
+.dot-bubble-surface {
+  background: linear-gradient(180deg, #f5f6fa 0%, #eff0f5 100%);
+  border: 1px solid rgba(15, 23, 42, 0.045);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.chat-canvas-mesh {
+  background:
+    radial-gradient(900px 360px at 50% -60px, rgba(22, 139, 255, 0.10), transparent 65%),
+    radial-gradient(640px 320px at 88% 12%, rgba(115, 66, 232, 0.06), transparent 60%),
+    radial-gradient(600px 280px at 10% 85%, rgba(52, 199, 89, 0.045), transparent 60%),
+    linear-gradient(180deg, #fafcff 0%, #ffffff 34%, #fcfdff 100%);
+}
+
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -175,11 +195,11 @@
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(142, 142, 147, 0.28);
+  background: rgba(142, 142, 147, 0.26);
   border-radius: 9999px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(110, 110, 115, 0.45);
+  background: rgba(110, 110, 115, 0.44);
 }
 
 ::selection {
@@ -191,6 +211,7 @@ html, body {
   background-color: var(--color-bg-canvas);
   color: var(--color-ink-primary);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

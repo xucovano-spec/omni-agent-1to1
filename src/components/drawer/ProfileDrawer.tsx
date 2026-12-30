@@ -50,15 +50,18 @@ export function ProfileDrawer() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 320, opacity: 0.7 }}
           transition={SPRINGS.drawerSlide}
-          className="hidden lg:flex w-[320px] shrink-0 flex-col border-l border-[#e5e5ea] bg-white overflow-y-auto"
+          className="hidden lg:flex w-[320px] shrink-0 flex-col border-l border-black/[0.06] bg-gradient-to-b from-[#fafbff] to-white overflow-y-auto"
           aria-label="Dot profile drawer"
         >
           <div className="flex items-center justify-between px-4 pt-3 pb-2">
-            <span className="text-xs font-semibold text-[#6e6e73] uppercase tracking-wider">Profile</span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6e6e73] uppercase tracking-wider">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#34c759] anim-live-dot" />
+              Profile
+            </span>
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="rounded-lg p-1 text-[#6e6e73] hover:bg-[#f5f5f7] hover:text-[#111111] transition cursor-pointer"
+              className="rounded-lg p-1 text-[#6e6e73] hover:bg-black/[0.04] hover:text-[#111111] transition cursor-pointer"
               aria-label="Close drawer"
             >
               <X className="h-4 w-4" />
@@ -72,13 +75,15 @@ export function ProfileDrawer() {
               className="group relative rounded-full p-1 transition hover:scale-105 cursor-pointer"
               title="Customize 3D avatar"
             >
-              <DotAvatar3D avatarId={dot.avatarId} size={74} floating blink />
-              <span className="absolute -bottom-0.5 right-0 rounded-full bg-[#0d0d0d] px-2 py-0.5 text-[10px] font-medium text-white opacity-95">
+              <DotAvatar3D avatarId={dot.avatarId} size={78} floating blink />
+              <span className="absolute -bottom-0.5 right-0 rounded-full bg-[#0d0d0d] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
                 Edit
               </span>
             </button>
-            <h2 className="mt-2.5 text-base font-semibold text-[#111111]">{dot.name}</h2>
-            <p className="text-xs text-[#6e6e73] mt-0.5">{dot.defaultModel}</p>
+            <h2 className="mt-3 text-base font-bold tracking-tight text-[#0f0f12]">{dot.name}</h2>
+            <p className="text-[11px] font-mono text-[#6e6e73] mt-0.5 px-2.5 py-0.5 rounded-full bg-[#f2f3f7]">
+              {dot.defaultModel}
+            </p>
           </div>
 
           {/* Segmented pill: Activity | Customize */}

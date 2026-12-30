@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, getNextMessageSeq, listMessagesWithHitl, saveDotMemory } from "@/db";
+import { sanitizeAgentText } from "@/lib/agent/format";
 import { estimateMessageTokens } from "@/lib/llm/models";
 import { buildProvidersFromEnv, callWithFreeRouterFailover } from "@/lib/llm/router";
 import { sseHub } from "@/lib/sse/hub";
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
           {
             role: "system",
             content:
-              "Compact the following conversation history into a concise 3-bullet summary preserving key facts, decisions, and open tasks. Output plain text only.",
+              "Compact the following conversation history into a concise 3-bullet summary using the • bullet character only. Never use asterisks (* or **) or markdown formatting.",
           },
           { role: "user", content: transcript },
         ],
@@ -81,9 +82,11 @@ export async function POST(request: Request) {
   if (!summaryText) {
     const highlights = compressible
       .slice(-4)
-      .map((m) => `• ${m.role === "USER" ? "User" : "Agent"}: ${m.content.replace(/\s+/g, " ").slice(0, 90)}`)
+      .map((m) => `• ${m.role === "USER" ? "User" : "Agent"}: ${sanitizeAgentText(m.content).replace(/\s+/g, " ").slice(0, 90)}`)
       .join("\n");
     summaryText = `Compacted ${compressible.length} older messages into memory:\n${highlights}`;
+  } else {
+    summaryText = sanitizeAgentText(summaryText);
   }
 
   saveDotMemory(`Context snapshot (${compressible.length} msgs): ${summaryText}`, dotId, "COMPACT");

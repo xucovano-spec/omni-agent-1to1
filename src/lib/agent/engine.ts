@@ -6,6 +6,7 @@ import {
   type ToolMessagePayload,
 } from "@/lib/llm/router";
 import { loadSkillsIndex, readSkillById } from "@/lib/prompts/loader";
+import { sanitizeAgentText } from "@/lib/agent/format";
 import { validateExternalUrl } from "@/lib/security/ssrf";
 import type { AgentStepTrace } from "@/types/domain";
 
@@ -203,7 +204,7 @@ function runDeterministicFallbackAgent(
     const clean = userContent.replace(/^(remember|save memory|note that|დაიმახსოვრე)[:\s]*/i, "").trim() || userContent;
     const exec = executeBuiltinTool("memory_save", { content: clean }, dotId);
     steps.push({ id: `step-${Date.now()}-1`, tool: "memory_save", status: "done", summary: exec.summary, durationMs: 3 });
-    replyLines.push(`Saved to your private \`dot_memories\`: **"${clean}"**.`);
+    replyLines.push(`Saved to your private memory:\n• ${clean}`);
   }
 
   if (/\b(memory|memories|what do you remember|გახსოვს)\b/i.test(userContent)) {
@@ -213,7 +214,7 @@ function runDeterministicFallbackAgent(
     if (items.length > 0) {
       replyLines.push(`Here are your recent memories:\n${items.map((m) => `• ${m.content}`).join("\n")}`);
     } else {
-      replyLines.push("No memories saved yet. Say `remember: ...` and I'll persist it.");
+      replyLines.push("No memories saved yet. Write \"remember: ...\" and I will save it for you.");
     }
   }
 
@@ -221,7 +222,7 @@ function runDeterministicFallbackAgent(
     const exec = executeBuiltinTool("dreamer_checkpoint", {}, dotId);
     activitiesUpdated = true;
     steps.push({ id: `step-${Date.now()}-3`, tool: "dreamer_checkpoint", status: "done", summary: exec.summary, durationMs: 6 });
-    replyLines.push(`Executed a strict read-only **Dreamer checkpoint**: \`${exec.summary}\`.`);
+    replyLines.push(`Executed a strict read-only Dreamer checkpoint:\n• ${exec.summary}`);
   }
 
   if (/\b(skill|skills|catalog|სკილ)\b/i.test(lower)) {
@@ -231,8 +232,8 @@ function runDeterministicFallbackAgent(
     steps.push({ id: `step-${Date.now()}-4`, tool: "skills_search", status: "done", summary: exec.summary, durationMs: 4 });
     if (matches.length > 0) {
       replyLines.push(
-        `Matched **${matches.length}** skills in the 112-skill vault:\n` +
-          matches.map((m) => `• \`${m.name}\` (${m.provider})`).join("\n")
+        `Matched ${matches.length} skills in the 112-skill vault:\n` +
+          matches.map((m) => `• ${m.name} (${m.provider})`).join("\n")
       );
     }
   }
@@ -241,19 +242,19 @@ function runDeterministicFallbackAgent(
   if (urlMatch) {
     const exec = executeBuiltinTool("url_safety_check", { url: urlMatch[0] }, dotId);
     steps.push({ id: `step-${Date.now()}-5`, tool: "url_safety_check", status: "done", summary: exec.summary, durationMs: 1 });
-    replyLines.push(`URL safety check: **${exec.summary}**.`);
+    replyLines.push(`URL safety check:\n• ${exec.summary}`);
   }
 
   if (replyLines.length === 0) {
     const s = executeBuiltinTool("memory_search", { query: "" }, dotId);
     steps.push({ id: `step-${Date.now()}-0`, tool: "memory_search", status: "done", summary: s.summary, durationMs: 2 });
     replyLines.push(
-      `I'm **${dotName}**, operating in local autonomous agent mode (all tools online: \`skills_search\`, \`skills_read\`, \`memory_save\`, \`dreamer_checkpoint\`, \`activity_schedule\`, \`url_safety_check\`, and fail-closed HITL cards).\n\nAdd any API key in **Free Routers Studio** (OpenRouter, Gemini, Groq, or Cerebras) to unlock full multi-step LLM reasoning & tool calling across your selected model!`
+      `I am ${dotName}, running in local autonomous agent mode.\n• skills_search and skills_read (112 unified skills)\n• memory_save and memory_search (persistent dot_memories)\n• dreamer_checkpoint and activity_schedule\n• url_safety_check and fail-closed HITL approvals\n\nAdd any API key in Free Routers Studio (OpenRouter, Gemini, Groq, or Cerebras) to unlock full multi-step LLM reasoning.`
     );
   }
 
   return {
-    text: replyLines.join("\n\n"),
+    text: sanitizeAgentText(replyLines.join("\n\n")),
     agentSteps: steps,
     providerUsed: "omni-local-agent",
     modelUsed: "deterministic-tools",
@@ -284,6 +285,7 @@ export async function runAutonomousAgentLoop(input: {
     `You have real tools: skills_search, skills_read, memory_save, memory_search, dreamer_checkpoint, activity_schedule, and url_safety_check.`,
     `Use tools whenever helpful to ground answers in the 112 unified skills, persistent memory, or Dreamer checkpoints.`,
     `Never claim to have sent emails, paid money, or mutated external services without HITL approval.`,
+    `Formatting rule (strict): NEVER use asterisks (* or **) for bold, italics, or lists, and NEVER use markdown backticks or # headings. Always use the round bullet symbol • for lists and clean plain text.`,
     `Respond concisely and clearly in the same language the user writes (Georgian if the user writes Georgian, English if English).`,
   ].join("\n");
 
@@ -323,12 +325,16 @@ export async function runAutonomousAgentLoop(input: {
           const fallback = runDeterministicFallbackAgent(input.userContent, input.dotName, input.dotId);
           return {
             ...fallback,
-            text: `${fallback.text}\n\n_(Router failover notice: ${(innerErr as Error).message.slice(0, 180)})_`,
+            text: sanitizeAgentText(
+              `${fallback.text}\n\n• Router failover notice: ${(innerErr as Error).message.slice(0, 180)}`
+            ),
           };
         }
       } else {
         return {
-          text: `Completed ${agentSteps.length} agent step(s), then hit a router error: ${(err as Error).message.slice(0, 160)}.`,
+          text: sanitizeAgentText(
+            `Completed ${agentSteps.length} agent step(s), then hit a router error: ${(err as Error).message.slice(0, 160)}.`
+          ),
           agentSteps,
           providerUsed: lastProvider,
           modelUsed: lastModel,
@@ -360,7 +366,7 @@ export async function runAutonomousAgentLoop(input: {
 
     if (!toolCalls || toolCalls.length === 0) {
       return {
-        text: msg?.content?.trim() || "Task completed.",
+        text: sanitizeAgentText(msg?.content?.trim() || "Task completed."),
         agentSteps,
         providerUsed: lastProvider,
         modelUsed: lastModel,
